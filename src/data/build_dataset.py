@@ -33,7 +33,7 @@ def write_dataset(path, kept, splits, ratios):
         for row, group in kept:
             split = splits[group]
             writer.writerow((row.id, row.subject, row.body, row.label, row.generator,
-                             row.source, split, group))
+                             row.source, split, row.group_id or group))
             by_group[group_name(row.label, row.generator)][split] += 1
             key = f"{row.label}/{row.generator}"
             by_stratum.setdefault(key, dict.fromkeys(ratios, 0))[split] += 1

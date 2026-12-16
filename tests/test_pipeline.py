@@ -30,7 +30,7 @@ def test_full_pipeline(tmp_path, monkeypatch):
         for i in range(20):
             for label in (0, 1):
                 item = dict(id=f"gen-a-{i}-{label}", label=label,
-                            generator="a", persona_id=f"p{i}", scenario_id="s",
+                            generator="a", persona_id=f"p{i+1:02d}", scenario_id="s01",
                             subject="", body=f"Sample {i} class {label}")
                 stream.write(json.dumps(item) + "\n")
     config["sources"].append(dict(name="generated", format="generated_jsonl", paths=["examples.jsonl"]))
@@ -45,7 +45,9 @@ def test_full_pipeline(tmp_path, monkeypatch):
         assert tuple(reader.fieldnames) == COLUMNS
         groups = defaultdict(set)
         for row in reader:
-            assert row["source"] != "ceas_08"
+            assert row["source"] not in {"ceas_08", "ephishllm"}
+            if row["source"] == "generated":
+                assert row["group_id"] == f"p{int(row['id'].split('-')[2])+1:02d}_s01"
             groups[row["group_id"]].add(row["split"])
         assert len(groups) == 60 and all(len(s) == 1 for s in groups.values())
     assert json.loads(Path("results/data_stats.json").read_text()) == stats
@@ -89,3 +91,26 @@ def test_benchmarks_checked_before_downsampling(tmp_path, monkeypatch):
             assert [row["split"] for row in csv.DictReader(stream)] == ["test"]
     with open(config["data_path"], encoding="utf-8", newline="") as stream:
         assert {row["source"] for row in csv.DictReader(stream)} == {"enron", "nazario"}
+
+
+def test_connected_pairs_keep_own_group_ids_and_share_split(tmp_path):
+    from src.data.build_dataset import write_dataset
+    from src.data.dedup import deduplicate
+    from src.data.loaders import Email
+    from src.data.split import split_groups
+
+    records = [
+        Email("Note", "Shared text", 0, "generated", "a", "a", ("p01", "s01")),
+        Email("Note", "Shared text", 0, "generated", "b", "b", ("p02", "s01")),
+        Email("Other", "Distinct sample", 1, "generated", "b", "c", ("p02", "s01")),
+    ]
+    kept, _ = deduplicate(records, 5, .8, 1)
+    ratios = {"train": .7, "val": .15, "test": .15}
+    splits = split_groups(kept, ratios, 42)
+    assert len(splits) == 1
+    path = tmp_path / "dataset.csv"
+    write_dataset(path, kept, splits, ratios)
+    with path.open(encoding="utf-8", newline="") as stream:
+        result = list(csv.DictReader(stream))
+    assert [row["group_id"] for row in result] == ["p01_s01", "p02_s01"]
+    assert result[0]["split"] == result[1]["split"]

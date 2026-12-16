@@ -113,8 +113,7 @@ def deduplicate(emails: list[Email], shingle_size: int, threshold: float, cluste
         else:
             used[root] += 1
             leader = rows[leakage.root(i)]
-            group = leader.id
-            if leader.prompt:
-                group = "prompt-" + hashlib.sha256(repr(leader.prompt).encode()).hexdigest()[:16]
-            kept.append((row, group))
+            # A duplicate may bridge several persona/scenario pairs. Use one
+            # split key here but keep each row's own pair ID in the exported CSV.
+            kept.append((row, leader.group_id or leader.id))
     return kept, counts

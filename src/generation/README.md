@@ -44,8 +44,20 @@ The importer targets 1,000 main pairs and 200 E7 pairs per generator. These
 are limits on new admissions. Saved records are never trimmed to hit targets.
 CEAS-08 and E-PhishLLM remain external tests.
 
-`prompts.py` contains only benign informational templates. They require all
-literal placeholders listed in a scenario. The importer never sends prompts.
+The three legitimate templates take a fictional persona summary or mapping,
+a catalog scenario or ID, a tone and a length category. The direct message,
+thread follow-up and departmental notice retain the assigned topic and require
+its literal placeholders. Legitimate work can involve deadlines, scheduled
+payments and ordinary portal access. The importer never sends prompts.
+
+Contact validation uses the pinned offline public suffix snapshot, with no
+network lookups. Numeric business fields are excluded from phone matching.
+Ambiguous brand terms require an initial capital outside sentence-initial
+position. These heuristics can miss brand mentions or mistake unfamiliar
+number formats for contacts. The review probes use identical neutral contexts
+with each label, before pairing and deduplication. Reproduce with
+`python -m pytest -q -s tests/test_review_probes.py`.
+
 The model catalog in YAML records public ID checks for provenance. Google
 [documents the redirect](https://ai.google.dev/gemini-api/docs/deprecations)
 and OpenAI [lists the retirements](https://developers.openai.com/api/docs/deprecations).

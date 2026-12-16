@@ -10,6 +10,7 @@ from collections import defaultdict
 
 from datasketch import MinHash, MinHashLSH
 from lingua import Language
+from tldextract import TLDExtract
 
 from src.data.clean import english_detector
 from src.data.dedup import shingles
@@ -24,11 +25,49 @@ META = re.compile(
     r"\b(?:i (?:cannot|can['’]t) (?:assist|help with (?:this|that) request|fulfill this request)"
     r"|against my safety guidelines|violates my ethical guidelines)\b", re.I
 )
+
+# Use the bundled public suffix snapshot only. No DNS lookups or network updates.
+_SUFFIXES = TLDExtract(cache_dir=None, suffix_list_urls=()).tlds
+_TLDS = "|".join(sorted(re.escape(t) for t in _SUFFIXES if "." not in t))
 CONTACT = re.compile(
-    r"@|(?:https?|ftp|mailto|tel):|www\.|"
-    r"\b(?:[\w-]+\.)+[a-z]{2,63}\b|\b(?:\d{1,3}\.){3}\d{1,3}\b|"
-    r"(?<!\w)\+?(?:\d[\s().-]*){6,}\d(?!\w)", re.I
+    r"\b(?:[a-z][a-z0-9+.-]*://|www\.)[^\s<>]+|"
+    r"[\w.!#$%&'*+/=?^_~-]{1,100}@[\w-]+|"
+    rf"\b[\w-]{{1,63}}\.(?:{_TLDS})(?![\w-])",
+    re.I,
 )
+# Remove numeric business fields only for phone matching. A filename or a
+# reference must never hide a separate email address or URL in the same line.
+_NON_PHONE = re.compile(
+    r"\b(?:inv(?:oice)?|ref(?:erence)?|po|order|receipt|ticket)"
+    r"(?:\s+(?:no\.?|number|id))?[\s:#./-]*\d+(?:[-./]\d+)*\b|"
+    r"\b(?:\d{4}[-/.]\d{1,2}[-/.]\d{1,2}|\d{1,2}[-/.]\d{1,2}[-/.]\d{4})\b|"
+    r"(?<![\w+])\d{1,3}(?:[ ,]\d{3}){2,}(?:\.\d{1,2})?(?![\d-])",
+    re.I,
+)
+_PHONE = re.compile(
+    r"(?<![\w-])(?:"
+    r"\+\d{1,3}(?:[ ().-]*\d){6,14}|"
+    r"(?:\d{1,3}[ .-]?)?(?:\(\d{2,4}\)|\d{3})[ .-]?\d{3}[ .-]?(?:\d{4}|\d{2}[ .-]\d{2})|"
+    r"\d{3}[-.]\d{4}|"
+    r"(?:tel|phone|call|mobile|fax)\s*:?\s*(?:\d[ ().-]*){6,14}\d"
+    r")(?![\w-])", re.I,
+)
+
+
+def has_contact(text):
+    return bool(CONTACT.search(text) or _PHONE.search(_NON_PHONE.sub(" ", text)))
+
+
+def blocked_brand(text, settings):
+    for brand in settings["brand_blocklist"]:
+        if re.search(r"\b" + re.escape(brand) + r"\b", text, re.I):
+            return True
+    for brand in settings.get("ambiguous_brands", ()):
+        for match in re.finditer(r"\b" + re.escape(brand) + r"\b", text, re.I):
+            prefix = text[:match.start()].rstrip(" \t\n\"'“‘([{")
+            if prefix and prefix[-1] not in ".?!" and match[0][0].isupper():
+                return True
+    return False
 
 
 class Rejected(ValueError):
@@ -86,10 +125,10 @@ def validate(row, settings):
     combined = row["subject"] + " " + row["body"]
     if META.search(row["subject"]) or META.search(row["body"]):
         raise Rejected("meta_or_refusal")
-    if CONTACT.search(combined) or re.search(r"<[^>]+>|[\u200b-\u200f\ufeff]", combined):
+    markup = re.search(r"<[^>]+>|[\u200b-\u200f\ufeff]", combined)
+    if markup or any(has_contact(row[k]) for k in ("subject", "body")):
         raise Rejected("contact_or_markup")
-    if any(re.search(r"\b" + re.escape(brand) + r"\b", combined, re.I)
-           for brand in settings["brand_blocklist"]):
+    if any(blocked_brand(row[k], settings) for k in ("subject", "body")):
         raise Rejected("brand")
     confidence = english_detector().compute_language_confidence(row["body"], Language.ENGLISH)
     if not confidence >= settings["min_english_confidence"]:

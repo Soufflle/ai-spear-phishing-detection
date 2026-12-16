@@ -1,1 +1,18 @@
+# Data processing
+numpy>=2.4
+pandas>=3.1
+scipy>=1.17
 
+# Classical ML baseline (TF-IDF + Logistic Regression)
+scikit-learn>=1.9
+
+# Deep learning (BiLSTM, BERT, RoBERTa)
+torch>=2.15
+transformers
+
+# Visualization
+matplotlib>=3.11
+seaborn>=0.13
+
+# Notebooks
+jupyter>=1.1

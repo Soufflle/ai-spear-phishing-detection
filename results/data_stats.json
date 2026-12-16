@@ -1,0 +1,174 @@
+{
+  "by_group": {
+    "legit_ai": {
+      "test": 0,
+      "train": 0,
+      "val": 0
+    },
+    "legit_human": {
+      "test": 338,
+      "train": 1576,
+      "val": 338
+    },
+    "phishing_ai": {
+      "test": 0,
+      "train": 0,
+      "val": 0
+    },
+    "phishing_human": {
+      "test": 338,
+      "train": 1576,
+      "val": 338
+    }
+  },
+  "by_label_generator": {
+    "0/human": {
+      "test": 338,
+      "train": 1576,
+      "val": 338
+    },
+    "1/human": {
+      "test": 338,
+      "train": 1576,
+      "val": 338
+    }
+  },
+  "by_source": {
+    "enron": 1807,
+    "nazario": 2252,
+    "spamassassin_ham": 445
+  },
+  "by_split": {
+    "test": 676,
+    "train": 3152,
+    "val": 676
+  },
+  "data_sha256": "242de425223c27a9613c8c40fc8080ca1c3b9cb9ad98ba56ba8e6d7ee88292c1",
+  "dropped": {
+    "downsampled": 13843,
+    "exact_duplicate": 1423,
+    "near_duplicate": 5284,
+    "overlap_ceas_08": 9,
+    "overlap_ephishllm": 0
+  },
+  "eligible_by_source": {
+    "ceas_08": 39154,
+    "enron": 15791,
+    "ephishllm": 11502,
+    "nazario": 3617,
+    "spamassassin_ham": 4091
+  },
+  "external": {
+    "ceas_08": {
+      "by_group": {
+        "legit_ai": {
+          "test": 0,
+          "train": 0,
+          "val": 0
+        },
+        "legit_human": {
+          "test": 12359,
+          "train": 0,
+          "val": 0
+        },
+        "phishing_ai": {
+          "test": 0,
+          "train": 0,
+          "val": 0
+        },
+        "phishing_human": {
+          "test": 9005,
+          "train": 0,
+          "val": 0
+        }
+      },
+      "by_label_generator": {
+        "0/human": {
+          "test": 12359,
+          "train": 0,
+          "val": 0
+        },
+        "1/human": {
+          "test": 9005,
+          "train": 0,
+          "val": 0
+        }
+      },
+      "by_source": {
+        "ceas_08": 21364
+      },
+      "by_split": {
+        "test": 21364
+      },
+      "data_sha256": "4108d87b04847377769b6a5804d448ce064b2badc1ffd6b73058d724cc2e4f38",
+      "total": 21364
+    },
+    "ephishllm": {
+      "by_group": {
+        "legit_ai": {
+          "test": 5506,
+          "train": 0,
+          "val": 0
+        },
+        "legit_human": {
+          "test": 0,
+          "train": 0,
+          "val": 0
+        },
+        "phishing_ai": {
+          "test": 5996,
+          "train": 0,
+          "val": 0
+        },
+        "phishing_human": {
+          "test": 0,
+          "train": 0,
+          "val": 0
+        }
+      },
+      "by_label_generator": {
+        "0/ephishllm": {
+          "test": 5506,
+          "train": 0,
+          "val": 0
+        },
+        "1/ephishllm": {
+          "test": 5996,
+          "train": 0,
+          "val": 0
+        }
+      },
+      "by_source": {
+        "ephishllm": 11502
+      },
+      "by_split": {
+        "test": 11502
+      },
+      "data_sha256": "2e8b864e462c7ecdf1b1b8b7d69e23b1351c36324350b3300afbaa18656bbb8e",
+      "total": 11502
+    }
+  },
+  "filtered_by_source": {
+    "ceas_08": 13021,
+    "enron": 1932,
+    "nazario": 414,
+    "spamassassin_ham": 859
+  },
+  "git_commit": "db47cfb6b22d9917197048a45c53065bb3ae5a5d",
+  "input_sha256": {
+    "data/raw/CEAS_08.csv": "22375e7d5f5a8229dbe987914ee9b3705656c590038662a7df6054629b376074",
+    "data/raw/Enron.csv": "11f28a5bdd3603f1829681ab6b55071b5f9af781b4e6694e39216b2996a96883",
+    "data/raw/Nazario.csv": "b8fbc4158fbdfaff1ed98584c43d72e283c6352d7ade4d457d34c1d79488d184",
+    "data/raw/SpamAssasin.csv": "3bfe8f8abff89f69a98456be50413c2fcb20a476141116dd84ee1507b980c00e",
+    "data/raw/ephishLLM.json": "56420b143e30343f6db723c3716e10abec9f72a67ba99ae2cc7c3a87b547f51f",
+    "data/raw/phishing-2019": "cab39d6fcb38cf80cdaabb3e6ffd1222777e2fcaac7e8480321b7f729c2e3c0e",
+    "data/raw/phishing-2020": "99e20bf25f5e8556d37103f2c8140cd75181a62d3df91df8acf9d9aece9f08bb",
+    "data/raw/phishing-2021": "636707cff42245d1482e4ae8a2c03369717a5e06bf9d1a0f4ec5dcd846661cee",
+    "data/raw/phishing-2022": "a6291e2cb990204766fce425423949b403cce4ae6a660fc8d08812e40a063fa7",
+    "data/raw/phishing-2023": "5007f1c1dc91b15e93e988afa3a1cf402e15c88f765d3057be8bfec50dae1fe8",
+    "data/raw/phishing-2024": "60afa40a2757170093a2bde31ec9cda4e54d33992203ce04bfbbc86d2e5e5b99",
+    "data/raw/phishing-2025": "f1fa7e0fe35c9a16f36d9aa20ade7e1d3908d1d0c1d917b8c53c8aa799ec1c8f"
+  },
+  "seed": 42,
+  "total": 4504
+}

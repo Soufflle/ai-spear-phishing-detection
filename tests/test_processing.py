@@ -78,3 +78,30 @@ def test_split_balance_and_seed():
     }
     with pytest.raises(ValueError):
         split_groups(rows, {"train": 1}, 42)
+
+
+def test_cluster_cap_and_transitive_matches():
+    # Consecutive rows overlap at 9/11, endpoints overlap at 8/12.
+    rows = [
+        Email("", " ".join(f"w{k}" for k in range(i, i + 10)), 0, "enron", id=str(i))
+        for i in range(3)
+    ]
+    kept, drops = deduplicate(rows, 1, .8, 2)
+    assert len(kept) == 2 and len({group for _, group in kept}) == 1
+    assert drops["near_duplicate"] == 1
+    with pytest.raises(ValueError, match="Conflicting IDs"):
+        deduplicate([rows[0], replace(rows[1], id="0")], 1, .8, 1)
+
+
+def test_rare_source_and_missing_label():
+    rows = [
+        (Email("", "note", int(i >= 20), source, id=str(i)), str(i))
+        for i, source in enumerate(["enron"] * 18 + ["spamassassin_ham"] * 2 + ["nazario"] * 10)
+    ]
+    limits = {"human": 6000, "ai": 3000}
+    result = balance(rows, limits, 42)
+    assert Counter(r.source for r, _ in result) == {
+        "enron": 9, "spamassassin_ham": 1, "nazario": 10
+    }
+    with pytest.raises(ValueError, match="Both labels"):
+        balance(rows[:20], limits, 42)

@@ -2,7 +2,8 @@ extends: ../generation.yaml
 source: fixture
 human_csv: null
 generators: [fixture]
-pair_limit: 2
+target_pairs_main: 2
+target_pairs_e7: 0
 output_dir: data/raw/smoke/generated
 stats_path: results/smoke/generation_stats.json
 qc_path: results/smoke/generation_qc.md

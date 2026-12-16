@@ -52,6 +52,8 @@ neither the archives nor network access. The full run writes the following files
   proportions. See `deduplicated_core_by_group` for counts before sampling
   and `group_totals` for final counts. Assign whole groups with seed 42
   to approximate 70/15/15 per label and generator. Large groups can shift ratios.
+  The four E7 scenarios and any additional configured holdouts are test only.
+  Their groups do not consume the main quota. Duplicate-linked groups stay together.
 - To include approved generated data, add a source named `generated` with format
   `generated_jsonl` and an explicit list of `paths`. Required fields are
   `id`, `generator`, `persona_id`, `scenario_id`, `subject`, `body` and integer

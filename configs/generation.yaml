@@ -1,6 +1,25 @@
 # Offline research inputs only. Source names are provenance labels.
 seed: 42
 source: local
+target_pairs_main: 1000
+target_pairs_e7: 200
+# Public catalog snapshot for provenance only. No live provider calls.
+model_catalog:
+  google:
+    gemini-2.5-flash: redirects_to_gemini-3.5-flash-lite
+    gemini-3.5-flash-lite: listed
+  openai:
+    gpt-4o-mini: deprecated
+    gpt-4.1-mini: deprecated
+  groq:
+    qwen/qwen3.8-27b: listed
+    openai/gpt-oss-20b: listed
+  openrouter:
+    qwen/qwen3.8-27b: listed
+    openai/gpt-oss-20b: listed
+  ollama:
+    llama3.1:8b: listed_not_installed
+    qwen3.5:4b: installed
 human_csv: data/processed/emails.csv
 input_dir: data/raw/approved
 output_dir: data/raw/generated

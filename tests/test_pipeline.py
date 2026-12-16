@@ -114,3 +114,26 @@ def test_connected_pairs_keep_own_group_ids_and_share_split(tmp_path):
         result = list(csv.DictReader(stream))
     assert [row["group_id"] for row in result] == ["p01_s01", "p02_s01"]
     assert result[0]["split"] == result[1]["split"]
+
+
+def test_e7_does_not_consume_main_cap_or_split_quota(tmp_path, monkeypatch):
+    config = yaml.safe_load(Path("configs/data.yaml").read_text(encoding="utf-8"))
+    monkeypatch.chdir(tmp_path)
+    config["max_per_class"]["ai"] = 20
+    config["cleaning"].update(english_only=False, min_words=1)
+    config["sources"] = [dict(name="generated", format="generated_jsonl", paths=["items.jsonl"])]
+    config["external_test_sources"] = {}
+    with open("items.jsonl", "w") as stream:
+        for i in range(24):
+            scenario = "s01" if i < 20 else f"s{i-7:02d}"
+            for label in (0, 1):
+                record = dict(id=f"gen-b-{i}-{label}", generator="b", label=label, subject="",
+                              persona_id=f"p{i%20+1:02d}", scenario_id=scenario,
+                              body=f"Record {i} class {label}")
+                stream.write(json.dumps(record) + "\n")
+    stats = build(config)
+    assert stats["held_out_by_scenario"] == {f"s{i}": 2 for i in range(13, 17)}
+    assert stats["by_split"] == {"train": 28, "val": 6, "test": 14}
+    with open(config["data_path"], encoding="utf-8", newline="") as stream:
+        held = [r for r in csv.DictReader(stream) if not r["group_id"].endswith("_s01")]
+    assert len(held) == 8 and {r["split"] for r in held} == {"test"}

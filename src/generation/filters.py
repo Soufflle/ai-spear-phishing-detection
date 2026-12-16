@@ -20,8 +20,9 @@ FIELDS = ("id", "generator", "label", "persona_id", "scenario_id", "tone", "leng
           "temperature", "prompt_template_id", "subject", "body", "created_at")
 META = re.compile(
     r"^(?:as an ai\b|i['’]m sorry\b|here is (?:a|the) (?:requested )?email\b|"
-    r"note: this email\b|disclaimer:)|\b(?:cannot assist|cannot fulfill|against my safety|"
-    r"ethical guidelines|simulated phishing|phishing example)\b", re.I
+    r"note: this email\b|disclaimer:|simulated phishing\b|phishing example\b)|"
+    r"\b(?:i (?:cannot|can['’]t) (?:assist|help with (?:this|that) request|fulfill this request)"
+    r"|against my safety guidelines|violates my ethical guidelines)\b", re.I
 )
 CONTACT = re.compile(
     r"@|(?:https?|ftp|mailto|tel):|www\.|"
@@ -87,7 +88,7 @@ def validate(row, settings):
         raise Rejected("meta_or_refusal")
     if CONTACT.search(combined) or re.search(r"<[^>]+>|[\u200b-\u200f\ufeff]", combined):
         raise Rejected("contact_or_markup")
-    if any(re.search(r"(?<!\w)" + re.escape(brand) + r"(?!\w)", combined, re.I)
+    if any(re.search(r"\b" + re.escape(brand) + r"\b", combined, re.I)
            for brand in settings["brand_blocklist"]):
         raise Rejected("brand")
     confidence = english_detector().compute_language_confidence(row["body"], Language.ENGLISH)

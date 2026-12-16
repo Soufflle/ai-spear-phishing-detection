@@ -4,28 +4,47 @@ import math
 import random
 from collections import Counter, defaultdict
 
+from src.generation.scenarios import E7_SCENARIO_IDS, SCENARIO_IDS
+
 
 def group_name(label, generator):
     return ("phishing" if label else "legit") + ("_human" if generator == "human" else "_ai")
 
 
-def split_groups(rows, ratios, seed):
+def held_out_ids(configured):
+    """Allow extra holdouts but never release the four ratified E7 strata."""
+    extra = frozenset(configured)
+    if extra - SCENARIO_IDS:
+        raise ValueError("Unknown held-out scenario ID")
+    return E7_SCENARIO_IDS | extra
+
+
+def split_groups(rows, ratios, seed, held_out_scenario_ids=()):
     if (set(ratios) != {"train", "val", "test"} or min(ratios.values()) <= 0
             or not math.isclose(sum(ratios.values()), 1.0)):
         raise ValueError("Expected positive train, val and test ratios summing to one")
+    held_out = held_out_ids(held_out_scenario_ids)
+    locked = set()
     groups = defaultdict(Counter)
     totals = Counter()
     for row, group in rows:
+        # A removed duplicate can link a retained group to a held-out scenario.
+        if ((row.prompt and row.prompt[1] in held_out)
+                or str(group).rpartition("_")[2] in held_out):
+            locked.add(group)
         key = (row.label, row.generator)
         groups[group][key] += 1
-        totals[key] += 1
+    for group in locked:
+        groups.pop(group)
+    for sizes in groups.values():
+        totals.update(sizes)
 
     # Seeded tie breaking makes the split independent of input file order.
     rng = random.Random(seed)
     order = sorted(groups)
     rng.shuffle(order)
     order.sort(key=lambda group: -groups[group].total())
-    assigned = {}
+    assigned = dict.fromkeys(locked, "test")
     actual = {split: Counter() for split in ratios}
     for group in order:
         sizes = groups[group]

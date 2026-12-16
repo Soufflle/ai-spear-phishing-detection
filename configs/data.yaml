@@ -1,5 +1,6 @@
 run_name: data
 seed: 42
+held_out_scenario_ids: [s13, s14, s15, s16]
 data_path: data/processed/emails.csv
 output_dir: results
 stats_file: data_stats.json

@@ -37,14 +37,34 @@ For the data build, include only reviewed exports via the explicit
 `generated_jsonl` source described in [the data guide](../../data/README.md).
 Each exported group ID combines the original codes, for example `p01_s01`.
 Related groups can share one internal split key after cross-group deduplication.
-Only the main study codes p01–p20 and s01–s12 are accepted. The reserved
-scenarios s13–s16 are excluded. CEAS-08 and E-PhishLLM remain external tests.
+The main pool covers s01–s12. E7 covers s13–s16 and is test only. The
+`held_out_scenario_ids` list in the data config can add further test-only
+scenarios. E7 records are additional to the main sample caps and quotas.
+The importer targets 1,000 main pairs and 200 E7 pairs per generator. These
+are limits on new admissions. Saved records are never trimmed to hit targets.
+CEAS-08 and E-PhishLLM remain external tests.
+
+`prompts.py` contains only benign informational templates. They require all
+literal placeholders listed in a scenario. The importer never sends prompts.
+The model catalog in YAML records public ID checks for provenance. Google
+[documents the redirect](https://ai.google.dev/gemini-api/docs/deprecations)
+and OpenAI [lists the retirements](https://developers.openai.com/api/docs/deprecations).
+The [Groq](https://console.groq.com/docs/models),
+[OpenRouter](https://openrouter.ai/api/v1/models) and
+[Ollama](https://ollama.com/library/llama3.1:8b) catalogs describe public listings.
+A listing does not establish access for an individual account.
 
 ## Quality reports
 
 - `results/generation_stats.json` records validation outcomes, class counts,
   duplicate and incomplete pair events, and parity checks. Validation rates
-  refer to the current input. Parity refers to saved rows. Null parity means
+  refer to the current input. For each generator, `validation_by_scenario_label`
+  contains inspected counts, rejected counts and rates by scenario and label.
+  Counts include invalid rows with identifiable strata and unsaved members of
+  rejected pairs. Rows beyond the target are skipped, not rejected. Unattributable
+  errors are counted separately. The parallel field `individual_by_scenario_label`
+  excludes pair-level losses, so a rejected twin cannot mask differences between
+  classes. Parity refers to saved rows. Null parity means
   one or both classes are absent. The human comparison is available when
   `data/processed/emails.csv` exists. It excludes all non-core sources.
 - `results/generation_qc.md` lists IDs for manual review, sampled at 2% per

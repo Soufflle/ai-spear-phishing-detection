@@ -23,7 +23,7 @@ def generated_jsonl(path: Path, source: str):
                 if type(row["label"]) is not int or row["label"] not in (0, 1):
                     raise ValueError("invalid label")
                 if row["persona_id"] not in PERSONA_IDS or row["scenario_id"] not in SCENARIO_IDS:
-                    raise ValueError("Unknown or held-out study group")
+                    raise ValueError("Unknown study group")
                 if row["generator"].strip().casefold() in {"human", "ceas_08", "ephishllm", "fixture"}:
                     raise ValueError("invalid generator")
                 if not all(isinstance(row[k], str) for k in ("subject", "body")):

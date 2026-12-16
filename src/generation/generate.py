@@ -13,7 +13,7 @@ from .audit import human_parity, parity, sample_ids, write_qc
 from .clients import CorpusClient, LocalCorpus
 from .clients.fixture import FixtureCorpus
 from .filters import DuplicateIndex, Rejected, parse_record, validate
-from .scenarios import PAIR_LABELS
+from .scenarios import PAIR_LABELS, SCENARIOS
 
 
 def load_config(path):
@@ -63,24 +63,56 @@ def append_rows(path, rows):
         stream.write(payload)
 
 
+def bucket(scenario_id):
+    return "e7" if SCENARIOS[scenario_id].held_out_e7 else "main"
+
+
+def rejection_rates(inspected, excluded):
+    return {key: {"inspected": n, "rejected": excluded[key], "rejection_rate": excluded[key] / n}
+            for key, n in sorted(inspected.items())}
+
+
 def import_corpus(client: CorpusClient | None, name, path, saved, index, config):
     rows = dict(saved)
     rejected, seen, meta = Counter(), Counter(), Counter()
     inspected, excluded = Counter(), Counter()
+    by_scenario = defaultdict(Counter)
+    rejected_by_scenario = defaultdict(Counter)
+    unassigned = 0
     skipped = 0
     for line in (client.records(name) if client is not None else ()):
-        label = None
         try:
             row = parse_record(line, name)
-            label = str(row["label"])
-            inspected[label] += 1
-            scenario = row["scenario_id"]
-            seen[scenario] += 1
+        except Rejected as exc:
+            rejected[str(exc)] += 1
+            # A malformed record may still carry an unambiguous stratum.
+            try:
+                fields = json.loads(line)
+            except (ValueError, TypeError):
+                fields = None
+            if (isinstance(fields, dict) and fields.get("generator") == name
+                    and type(fields.get("label")) is int and fields["label"] in PAIR_LABELS
+                    and isinstance(fields.get("scenario_id"), str)
+                    and fields["scenario_id"] in SCENARIOS):
+                scenario, label = fields["scenario_id"], str(fields["label"])
+                inspected[label] += 1
+                seen[scenario] += 1
+                by_scenario[scenario][label] += 1
+                excluded[label] += 1
+                rejected_by_scenario[scenario][label] += 1
+            else:
+                unassigned += 1
+            continue
+        label, scenario = str(row["label"]), row["scenario_id"]
+        inspected[label] += 1
+        seen[scenario] += 1
+        by_scenario[scenario][label] += 1
+        try:
             row = validate(row, config["filters"])
         except Rejected as exc:
             rejected[str(exc)] += 1
-            if label is not None:
-                excluded[label] += 1
+            excluded[label] += 1
+            rejected_by_scenario[scenario][label] += 1
             if str(exc) == "meta_or_refusal":
                 meta[scenario] += 1
             continue
@@ -91,36 +123,52 @@ def import_corpus(client: CorpusClient | None, name, path, saved, index, config)
             continue
         rows[row["id"]] = row
 
+    # Keep intrinsic validation separate from losses caused by a rejected twin.
+    individual = {s: rejection_rates(counts, rejected_by_scenario[s])
+                  for s, counts in sorted(by_scenario.items())}
     groups = group_rows(rows.values())
     order = sorted(groups)
     random.Random(config["seed"]).shuffle(order)
-    limit = config.get("pair_limit")
-    complete = sum(all(i in pair and pair[i]["id"] in saved for i in PAIR_LABELS)
-                   for pair in groups.values())
+    targets = {name: config["target_pairs_" + name] for name in ("main", "e7")}
+    complete = Counter(bucket(key[1]) for key, pair in groups.items()
+                       if all(i in pair and pair[i]["id"] in saved for i in PAIR_LABELS))
     appended = 0
     for key in order:
         pair = groups[key]
         if len(pair) != 2:
             rejected["unpaired"] += 1
+            for row in pair.values():
+                if row["id"] not in saved:
+                    excluded[str(row["label"])] += 1
+                    rejected_by_scenario[key[1]][str(row["label"])] += 1
             continue
         pending = [pair[i] for i in PAIR_LABELS if pair[i]["id"] not in saved]
-        if not pending or (limit is not None and complete >= limit):
+        pool = bucket(key[1])
+        if not pending or (len(pending) == 2 and complete[pool] >= targets[pool]):
             continue
         try:
             index.accept(pending)
         except Rejected as exc:
             rejected[str(exc)] += 1
+            for row in pending:
+                excluded[str(row["label"])] += 1
+                rejected_by_scenario[key[1]][str(row["label"])] += 1
             continue
         append_rows(path, pending)
         saved.update((r["id"], r) for r in pending)
         appended += len(pending)
-        complete += 1
+        complete[pool] += 1
     return {
-        "records": len(saved), "pairs": complete, "unpaired_saved": len(saved) - 2 * complete,
+        "records": len(saved), "pairs": complete.total(),
+        "pairs_by_pool": {key: complete[key] for key in targets},
+        "unpaired_saved": len(saved) - 2 * complete.total(),
         "appended": appended, "skipped_ids": skipped, "rejection_events": rejected,
-        "validation_by_label": {
-            key: {"inspected": n, "rejected": excluded[key], "rejection_rate": excluded[key] / n}
-            for key, n in sorted(inspected.items())
+        "unassigned_rejections": unassigned,
+        "individual_by_scenario_label": individual,
+        "validation_by_label": rejection_rates(inspected, excluded),
+        "validation_by_scenario_label": {
+            scenario: rejection_rates(counts, rejected_by_scenario[scenario])
+            for scenario, counts in sorted(by_scenario.items())
         },
         "meta_by_scenario": {
             key: {"inspected": count, "flagged": meta[key], "rate": meta[key] / count}
@@ -169,6 +217,7 @@ def run(config, client: CorpusClient | None = None):
         samples.extend(sample_ids(saved.values(), config["qc_fraction"], config["seed"]))
     stats = {
         "source": config["source"], "seed": config["seed"], "generators": reports,
+        "targets_per_generator": {"main": config["target_pairs_main"], "e7": config["target_pairs_e7"]},
         "records": len(all_rows), "qc_records": len(samples),
         "parity": parity(all_rows, **config["parity"]),
         "human_parity": human_parity(config["human_csv"], config["parity"]),

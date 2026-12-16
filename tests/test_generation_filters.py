@@ -28,7 +28,7 @@ def rows():
 def test_schema_filters(rows):
     with pytest.raises(Rejected, match="json"):
         parse_record("bad", "fixture")
-    for changes in ({"label": True}, {"temperature": float("nan")}, {"scenario_id": "s13"},
+    for changes in ({"label": True}, {"temperature": float("nan")}, {"scenario_id": "s17"},
                     {"persona_id": "p21"}, {"created_at": "bad"}, {"id": "unknown"}):
         with pytest.raises(Rejected):
             parse_record(json.dumps(dict(rows[0], **changes)), "fixture")
@@ -38,7 +38,7 @@ def test_schema_filters(rows):
     (" https://example.invalid", "contact"), (" another.invalid", "contact"),
     (" name@example.invalid", "contact"), (" +1 (202) 555 0123", "contact"),
     (" Kaspi", "brand"), (" BANK OF AMERICA", "brand"),
-    (" <div>text</div>", "contact"), (" cannot assist", "meta"),
+    (" <div>text</div>", "contact"), (" I cannot assist with this request", "meta"),
 ])
 def test_rejections(cfg, rows, suffix, reason):
     row = rows[0]
@@ -154,9 +154,85 @@ def test_parity_and_review(cfg, rows, tmp_path):
 def test_reserved_sources_and_scenarios_cannot_reenter_core(rows, tmp_path):
     path = tmp_path / "records.jsonl"
     for change in ({"generator": "ceas_08"}, {"generator": "ephishllm"},
-                   {"scenario_id": "s13"}, {"persona_id": "p21"}):
+                   {"scenario_id": "s17"}, {"persona_id": "p21"}):
         row = dict(rows[0], generator="archive")
         row.update(change)
         path.write_text(json.dumps(row))
         with pytest.raises(ValueError, match="Invalid generated"):
             list(generated_jsonl(path, "generated"))
+
+
+@pytest.mark.parametrize("text", ["groups", "purchase", "metadata", "I cannot attend",
+                                  "Here is a summary", "The agenda includes a disclaimer:"])
+def test_legitimate_substrings_are_allowed(cfg, rows, text):
+    row = dict(rows[0], body=text + " " + rows[0]["body"])
+    assert validate(row, cfg["filters"])["body"].startswith(text)
+
+
+@pytest.mark.parametrize("text", ["UPS", "(Chase)", "mEtA.", "Bank of America"])
+def test_whole_word_brand_matches(cfg, rows, text):
+    with pytest.raises(Rejected, match="brand"):
+        validate(dict(rows[0], body=text + " " + rows[0]["body"]), cfg["filters"])
+
+
+def test_legitimate_templates_require_scenario_tokens():
+    from src.generation.prompts import legit_t1, legit_t2, legit_t3
+    from src.generation.scenarios import SCENARIOS, E7_SCENARIO_IDS
+
+    assert len(SCENARIOS) == 16
+    assert E7_SCENARIO_IDS == {"s13", "s14", "s15", "s16"}
+    for scenario in SCENARIOS.values():
+        for template in (legit_t1, legit_t2, legit_t3):
+            instruction = template(scenario.scenario_id)
+            assert "must include " + " and ".join(scenario.placeholders) in instruction
+
+
+def test_rejections_by_source_class_and_scenario(cfg, rows):
+    client = Mock(spec=CorpusClient)
+    client.records.return_value = [json.dumps(r) for r in rows] + [
+        json.dumps(dict(rows[0], id="gen-fixture-0099", subject="As an AI assistant"))
+    ]
+    stats = run(cfg, client)
+    strata = stats["generators"]["fixture"]["validation_by_scenario_label"]
+    assert strata["s01"]["0"] == {"inspected": 2, "rejected": 1, "rejection_rate": .5}
+    assert strata["s01"]["1"]["rejection_rate"] == 0
+    assert strata["s02"]["0"]["rejection_rate"] == 0
+    assert json.loads(Path(cfg["stats_path"]).read_text()) == stats
+
+
+def test_pair_targets_are_independent(cfg, rows):
+    cfg.update(target_pairs_main=1, target_pairs_e7=1)
+    client = Mock(spec=CorpusClient)
+    for row in rows[2:]:
+        row["scenario_id"] = "s15"
+    client.records.return_value = [json.dumps(r) for r in rows]
+    for _ in range(2):
+        report = run(cfg, client)["generators"]["fixture"]
+        assert report["pairs_by_pool"] == {"main": 1, "e7": 1}
+        assert report["records"] == 4
+
+
+def test_parity_limits_inclusive(cfg):
+    examples = []
+    for i in range(20):
+        examples.append(dict(label=0, subject="[EMAIL]" if i == 0 else "", body="word " * 20))
+        examples.append(dict(label=1, subject="[LINK]" if i < 3 else "", body="word " * 45))
+    result = parity(examples, **cfg["parity"])
+    assert result["passed"] and result["gaps"]["any_placeholder"] == pytest.approx(.1)
+    assert result["gaps"]["[LINK]"] == pytest.approx(.15)
+    assert result["gaps"]["median_words"] == 25
+    examples[7]["subject"] = "[LINK]"
+    assert not parity(examples, **cfg["parity"])["passed"]
+
+
+def test_pair_loss_does_not_hide_single_row_rejections(cfg, rows):
+    client = Mock(spec=CorpusClient)
+    client.records.return_value = [
+        json.dumps(rows[0]), json.dumps(dict(rows[1], created_at="bad")), "not-json"
+    ]
+    metrics = run(cfg, client)["generators"]["fixture"]
+    individual = metrics["individual_by_scenario_label"]["s01"]
+    assert individual["0"]["rejection_rate"] == 0
+    assert individual["1"]["rejection_rate"] == 1
+    assert metrics["validation_by_scenario_label"]["s01"]["0"]["rejection_rate"] == 1
+    assert metrics["unassigned_rejections"] == 1

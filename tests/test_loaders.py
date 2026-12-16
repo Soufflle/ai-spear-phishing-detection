@@ -6,7 +6,7 @@ import pytest
 from src.data.loaders import generated_jsonl, load_sources
 from src.data.loaders.champa_csv import champa_csv
 from src.data.loaders.ephishllm import ephishllm
-from src.data.loaders.nazario_mbox import parse_message, phishing_mbox
+from src.data.loaders.nazario_mbox import parse_message, nazario_mbox
 
 
 @pytest.mark.parametrize("source,labels", [
@@ -33,7 +33,7 @@ def test_mime_and_mbox(tmp_path):
     assert row.subject == "Résumé" and row.body.strip() == "Meeting minutes"
     path = tmp_path / "archive"
     path.write_bytes(b"From local Sat Jan  1 00:00:00 2022\n" + raw)
-    assert list(phishing_mbox(path, "nazario")) == [row]
+    assert list(nazario_mbox(path, "nazario")) == [row]
 
 
 def test_ephishllm(tmp_path):

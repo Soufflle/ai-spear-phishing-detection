@@ -45,6 +45,7 @@ def write_dataset(path, kept, splits, ratios):
     return {
         "data_sha256": digest,
         "total": len(kept), "by_source": by_source, "by_split": by_split,
+        "group_totals": {name: sum(counts.values()) for name, counts in by_group.items()},
         "by_group": by_group, "by_label_generator": by_stratum,
     }
 
@@ -76,6 +77,7 @@ def build(config):
     if len(set(paths)) != len(paths):
         raise ValueError("Dataset outputs must be distinct")
     pool = [(row, group) for row, group in kept if row.source not in EXTERNAL]
+    before_sampling = Counter(group_name(row.label, row.generator) for row, _ in pool)
     core = balance(pool, config["max_per_class"], config["seed"])
     if not core:
         raise ValueError("No balanced training pool")
@@ -104,6 +106,7 @@ def build(config):
         "input_sha256": inputs,
         "seed": config["seed"], "git_commit": commit,
         **summary, "external": benchmarks,
+        "deduplicated_core_by_group": {k: before_sampling[k] for k in summary["by_group"]},
         "eligible_by_source": raw, "filtered_by_source": rejected, "dropped": drops,
     }
     (output / config["stats_file"]).write_text(

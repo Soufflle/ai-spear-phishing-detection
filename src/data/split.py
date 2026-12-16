@@ -55,7 +55,9 @@ def balance(rows, max_per_class, seed):
         sizes = [len(pools[human, label]) for label in (0, 1)]
         if max(sizes) and not min(sizes):
             raise ValueError("Both labels are required in each active slice")
-        target = min(limit, *sizes)
+        target = min(limit, sizes[1]) if human else min(limit, *sizes)
+        if sizes[0] < target:
+            raise ValueError(f"Need {target} legitimate human emails, found {sizes[0]}")
         for label in (0, 1):
             strata = defaultdict(list)
             for row, group in pools[human, label]:

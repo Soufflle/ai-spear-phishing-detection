@@ -46,8 +46,11 @@ neither the archives nor network access. The full run writes the following files
 - Compare each benchmark to the full cleaned core pool before downsampling.
   Drop overlapping benchmark components without changing the core selection.
   The two benchmarks are evaluated independently.
-- Downsample each slice to the smaller class size up to its configured cap,
-  keeping source or generator proportions. Assign whole groups with seed 42
+- Set each human class size to the deduplicated phishing count capped at
+  6,000. Fail if there are too few legitimate records to match. Sample the
+  AI slice to the smaller class size up to its cap, preserving generator
+  proportions. See `deduplicated_core_by_group` for counts before sampling
+  and `group_totals` for final counts. Assign whole groups with seed 42
   to approximate 70/15/15 per label and generator. Large groups can shift ratios.
 - To include approved generated data, add a source named `generated` with format
   `generated_jsonl` and an explicit list of `paths`. Required fields are

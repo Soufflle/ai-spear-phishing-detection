@@ -105,3 +105,13 @@ def test_rare_source_and_missing_label():
     }
     with pytest.raises(ValueError, match="Both labels"):
         balance(rows[:20], limits, 42)
+
+
+def test_human_count_follows_phishing_up_to_cap():
+    rows = [(Email("", "sample", label, "nazario" if label else "enron", id=f"{label}-{i}"), str(i))
+            for label in (0, 1) for i in range(6001)]
+    limits = {"human": 6000, "ai": 3000}
+    result = balance(rows, limits, 42)
+    assert Counter(r.label for r, _ in result) == {0: 6000, 1: 6000}
+    with pytest.raises(ValueError, match="Need 6000 legitimate human emails"):
+        balance(rows[2:], limits, 42)

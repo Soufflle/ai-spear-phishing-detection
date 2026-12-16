@@ -20,7 +20,7 @@ def parse_message(raw: bytes, label: int, source: str) -> Email:
     return Email(str(msg.get("Subject", "")), body, label, source)
 
 
-def phishing_mbox(path: Path, source: str):
+def nazario_mbox(path: Path, source: str):
     box = mailbox.mbox(str(path), create=False)
     try:
         for key in box.iterkeys():

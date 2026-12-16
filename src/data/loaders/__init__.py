@@ -5,7 +5,7 @@ from pathlib import Path
 
 from .champa_csv import champa_csv
 from .ephishllm import ephishllm
-from .nazario_mbox import phishing_mbox
+from .nazario_mbox import nazario_mbox
 from .record import Email
 
 
@@ -32,7 +32,7 @@ def generated_jsonl(path: Path, source: str):
 
 LOADERS = {
     "champa_csv": champa_csv,
-    "phishing_mbox": phishing_mbox,
+    "nazario_mbox": nazario_mbox,
     "generated_jsonl": generated_jsonl,
     "ephishllm": ephishllm,
 }
@@ -44,7 +44,7 @@ def load_sources(sources):
     for spec in sources:
         loader = LOADERS[spec["format"]]
         if loader != champa_csv and spec["name"] != {
-            phishing_mbox: "nazario", ephishllm: "ephishllm", generated_jsonl: "generated"
+            nazario_mbox: "nazario", ephishllm: "ephishllm", generated_jsonl: "generated"
         }[loader]:
             raise ValueError("Source name does not match loader")
         if not spec["paths"]:

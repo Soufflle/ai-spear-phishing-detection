@@ -14,7 +14,7 @@ sources:
     format: champa_csv
     paths: [data/raw/Nazario.csv]
   - name: nazario
-    format: phishing_mbox
+    format: nazario_mbox
     paths:
       - data/raw/phishing-2019
       - data/raw/phishing-2020

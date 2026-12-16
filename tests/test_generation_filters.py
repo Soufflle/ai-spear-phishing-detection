@@ -35,7 +35,7 @@ def test_schema_filters(rows):
 
 
 @pytest.mark.parametrize("suffix,reason", [
-    (" https://example.invalid", "contact"), (" another.invalid", "contact"),
+    (" https://example.invalid", "contact"), (" example.org", "contact"),
     (" name@example.invalid", "contact"), (" +1 (202) 555 0123", "contact"),
     (" Kaspi", "brand"), (" BANK OF AMERICA", "brand"),
     (" <div>text</div>", "contact"), (" I cannot assist with this request", "meta"),
@@ -169,10 +169,10 @@ def test_legitimate_substrings_are_allowed(cfg, rows, text):
     assert validate(row, cfg["filters"])["body"].startswith(text)
 
 
-@pytest.mark.parametrize("text", ["UPS", "(Chase)", "mEtA.", "Bank of America"])
+@pytest.mark.parametrize("text", ["UPS", "(Chase)", "Meta.", "Bank of America"])
 def test_whole_word_brand_matches(cfg, rows, text):
     with pytest.raises(Rejected, match="brand"):
-        validate(dict(rows[0], body=text + " " + rows[0]["body"]), cfg["filters"])
+        validate(dict(rows[0], body="The report mentions " + text + " " + rows[0]["body"]), cfg["filters"])
 
 
 def test_legitimate_templates_require_scenario_tokens():
@@ -183,7 +183,13 @@ def test_legitimate_templates_require_scenario_tokens():
     assert E7_SCENARIO_IDS == {"s13", "s14", "s15", "s16"}
     for scenario in SCENARIOS.values():
         for template in (legit_t1, legit_t2, legit_t3):
-            instruction = template(scenario.scenario_id)
+            persona = {"role": "Archivist", "company_name": "Fictional Records",
+                       "recent_event": "weekly catalog review"}
+            instruction = template(persona=persona, scenario=scenario, tone="formal", length="medium")
+            assert scenario.topic in instruction
+            assert "formal" in instruction and "90–180 words" in instruction
+            assert all(value in instruction for value in persona.values())
+            assert instruction == template(persona, scenario.scenario_id, "formal", "medium")
             assert "must include " + " and ".join(scenario.placeholders) in instruction
 
 

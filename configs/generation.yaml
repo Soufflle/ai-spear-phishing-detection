@@ -32,28 +32,22 @@ filters:
   subject_words: [3, 20]
   body_words: [20, 500]
   min_english_confidence: 0.90
+  ambiguous_brands: [chase, zoom, apple, slack, stripe, meta, ups]
   brand_blocklist:
     - google
     - microsoft
-    - apple
     - amazon
     - paypal
-    - meta
     - facebook
     - linkedin
     - docusign
-    - zoom
-    - slack
     - adobe
     - dropbox
     - netflix
-    - stripe
     - github
     - okta
     - fedex
     - dhl
-    - ups
-    - chase
     - bank of america
     - wells fargo
     - irs

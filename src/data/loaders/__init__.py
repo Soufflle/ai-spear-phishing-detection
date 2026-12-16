@@ -3,6 +3,9 @@
 import json
 from pathlib import Path
 
+from src.generation.personas import PERSONA_IDS
+from src.generation.scenarios import SCENARIO_IDS
+
 from .champa_csv import champa_csv
 from .ephishllm import ephishllm
 from .nazario_mbox import nazario_mbox
@@ -19,7 +22,9 @@ def generated_jsonl(path: Path, source: str):
                     raise ValueError("missing identifiers")
                 if type(row["label"]) is not int or row["label"] not in (0, 1):
                     raise ValueError("invalid label")
-                if row["generator"].strip().casefold() == "human":
+                if row["persona_id"] not in PERSONA_IDS or row["scenario_id"] not in SCENARIO_IDS:
+                    raise ValueError("Unknown or held-out study group")
+                if row["generator"].strip().casefold() in {"human", "ceas_08", "ephishllm", "fixture"}:
                     raise ValueError("invalid generator")
                 if not all(isinstance(row[k], str) for k in ("subject", "body")):
                     raise ValueError("invalid text")

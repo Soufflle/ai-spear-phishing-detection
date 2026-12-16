@@ -1,0 +1,51 @@
+# Offline research inputs only. Source names are provenance labels.
+seed: 42
+source: local
+human_csv: data/processed/emails.csv
+input_dir: data/raw/approved
+output_dir: data/raw/generated
+stats_path: results/generation_stats.json
+qc_path: results/generation_qc.md
+# Discover local <generator>.jsonl files. Set this list to restrict inclusion.
+generators: []
+qc_fraction: 0.02
+filters:
+  subject_words: [3, 20]
+  body_words: [20, 500]
+  min_english_confidence: 0.90
+  brand_blocklist:
+    - google
+    - microsoft
+    - apple
+    - amazon
+    - paypal
+    - meta
+    - facebook
+    - linkedin
+    - docusign
+    - zoom
+    - slack
+    - adobe
+    - dropbox
+    - netflix
+    - stripe
+    - github
+    - okta
+    - fedex
+    - dhl
+    - ups
+    - chase
+    - bank of america
+    - wells fargo
+    - irs
+    - hmrc
+    - kaspi
+    - halyk
+dedup:
+  shingle_size: 5
+  threshold: 0.80
+  num_perm: 128
+parity:
+  max_any_gap: 0.10
+  max_rate_gap: 0.15
+  max_median_gap: 25

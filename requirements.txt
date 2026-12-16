@@ -2,3 +2,4 @@ beautifulsoup4==4.15.0
 lingua-language-detector==2.1.1
 PyYAML==6.0.5
 pytest==8.4.2
+datasketch==1.6.5

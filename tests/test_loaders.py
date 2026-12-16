@@ -48,10 +48,10 @@ def test_ephishllm(tmp_path):
 
 def test_generated_schema_and_ids(tmp_path):
     path = tmp_path / "samples.jsonl"
-    record = dict(id="gen-a-2", generator="a", persona_id="p", scenario_id="s",
+    record = dict(id="gen-a-2", generator="a", persona_id="p01", scenario_id="s01",
                   label=1, subject="Note", body="Test sample")
     path.write_text((json.dumps(record) + "\n") * 2)
-    assert next(generated_jsonl(path, "generated")).prompt == ("p", "s")
+    assert next(generated_jsonl(path, "generated")).prompt == ("p01", "s01")
     with pytest.raises(ValueError, match="Duplicate"):
         list(load_sources([dict(name="generated", format="generated_jsonl", paths=[path])]))
     path.write_text(json.dumps(dict(record, label=True)))

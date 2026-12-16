@@ -54,3 +54,38 @@ def test_full_pipeline(tmp_path, monkeypatch):
     config["external_test_sources"] = {}
     with pytest.raises(ValueError, match="External"):
         build(config)
+
+
+def test_benchmarks_checked_before_downsampling(tmp_path, monkeypatch):
+    config = yaml.safe_load(Path("configs/data.yaml").read_text(encoding="utf-8"))
+    monkeypatch.chdir(tmp_path)
+    config["cleaning"].update(english_only=False, min_words=1)
+    config["sources"] = [
+        dict(name=source, format="champa_csv", paths=[f"{source}.csv"])
+        for source in ("enron", "nazario", "ceas_08")
+    ] + [dict(name="ephishllm", format="ephishllm", paths=["external.json"])]
+    # All ten legitimate records occur in each benchmark. Only two survive sampling.
+    ham = [f"Note number {i}" for i in range(10)]
+    header = "subject,body,label\n"
+    records = "".join(f",{body},0\n" for body in ham)
+    Path("enron.csv").write_text(header + records)
+    Path("nazario.csv").write_text(header + ",Example one,1\n,Example two,1\n")
+    Path("ceas_08.csv").write_text(header + records + ",External sample,1\n")
+    Path("external.json").write_text(json.dumps([
+        dict(Subject="", Body=body, Language="en", type=0)
+        for body in ham + ["Second external sample"]
+    ]))
+    stats = build(config)
+    assert stats["deduplicated_core_by_group"] == {
+        "legit_human": 10, "phishing_human": 2, "legit_ai": 0, "phishing_ai": 0,
+    }
+    assert stats["group_totals"] == {
+        "legit_human": 2, "phishing_human": 2, "legit_ai": 0, "phishing_ai": 0,
+    }
+    for name, output in config["external_test_sources"].items():
+        assert stats["dropped"][f"overlap_{name}"] == 10
+        assert stats["external"][name]["by_split"] == {"test": 1}
+        with open(output, encoding="utf-8", newline="") as stream:
+            assert [row["split"] for row in csv.DictReader(stream)] == ["test"]
+    with open(config["data_path"], encoding="utf-8", newline="") as stream:
+        assert {row["source"] for row in csv.DictReader(stream)} == {"enron", "nazario"}

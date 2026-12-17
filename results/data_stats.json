@@ -1,0 +1,432 @@
+{
+  "audit_by_label": {
+    "0": {
+      "counts": {
+        "[EMAIL]": 630,
+        "[LINK]": 1256,
+        "address_pattern": 0,
+        "ect": 0,
+        "enron": 0,
+        "forwarded_by": 0,
+        "headers": 0,
+        "hou": 0,
+        "jose": 0,
+        "monkey_org": 0,
+        "phone_pattern": 0,
+        "spaced_address": 0,
+        "spaced_phone": 0
+      },
+      "rows": 2250,
+      "shares": {
+        "[EMAIL]": 0.28,
+        "[LINK]": 0.5582222222222222,
+        "address_pattern": 0.0,
+        "ect": 0.0,
+        "enron": 0.0,
+        "forwarded_by": 0.0,
+        "headers": 0.0,
+        "hou": 0.0,
+        "jose": 0.0,
+        "monkey_org": 0.0,
+        "phone_pattern": 0.0,
+        "spaced_address": 0.0,
+        "spaced_phone": 0.0
+      }
+    },
+    "1": {
+      "counts": {
+        "[EMAIL]": 1263,
+        "[LINK]": 1131,
+        "address_pattern": 0,
+        "ect": 0,
+        "enron": 0,
+        "forwarded_by": 0,
+        "headers": 0,
+        "hou": 0,
+        "jose": 0,
+        "monkey_org": 0,
+        "phone_pattern": 0,
+        "spaced_address": 0,
+        "spaced_phone": 0
+      },
+      "rows": 2250,
+      "shares": {
+        "[EMAIL]": 0.5613333333333334,
+        "[LINK]": 0.5026666666666667,
+        "address_pattern": 0.0,
+        "ect": 0.0,
+        "enron": 0.0,
+        "forwarded_by": 0.0,
+        "headers": 0.0,
+        "hou": 0.0,
+        "jose": 0.0,
+        "monkey_org": 0.0,
+        "phone_pattern": 0.0,
+        "spaced_address": 0.0,
+        "spaced_phone": 0.0
+      }
+    }
+  },
+  "by_group": {
+    "legit_ai": {
+      "test": 0,
+      "train": 0,
+      "val": 0
+    },
+    "legit_human": {
+      "test": 337,
+      "train": 1575,
+      "val": 338
+    },
+    "phishing_ai": {
+      "test": 0,
+      "train": 0,
+      "val": 0
+    },
+    "phishing_human": {
+      "test": 337,
+      "train": 1575,
+      "val": 338
+    }
+  },
+  "by_label_generator": {
+    "0/human": {
+      "test": 337,
+      "train": 1575,
+      "val": 338
+    },
+    "1/human": {
+      "test": 337,
+      "train": 1575,
+      "val": 338
+    }
+  },
+  "by_source": {
+    "enron": 577,
+    "nazario": 2250,
+    "spamassassin_ham": 1673
+  },
+  "by_split": {
+    "test": 674,
+    "train": 3150,
+    "val": 676
+  },
+  "data_sha256": "68d7fd6d3a4457ec871e8555c0123b39558dec3652da20db811532988a6db449",
+  "deduplicated_core_by_group": {
+    "legit_ai": 0,
+    "legit_human": 4096,
+    "phishing_ai": 0,
+    "phishing_human": 2250
+  },
+  "dropped": {
+    "downsampled": 1846,
+    "exact_duplicate": 1162,
+    "near_duplicate": 4769,
+    "overlap_ceas_08": 9,
+    "overlap_ephishllm": 0
+  },
+  "eligible_by_source": {
+    "ceas_08": 39154,
+    "enron": 15791,
+    "ephishllm": 11502,
+    "nazario": 3617,
+    "spamassassin_ham": 4091
+  },
+  "external": {
+    "ceas_08": {
+      "audit_by_label": {
+        "0": {
+          "counts": {
+            "[EMAIL]": 5595,
+            "[LINK]": 7940,
+            "address_pattern": 0,
+            "ect": 0,
+            "enron": 0,
+            "forwarded_by": 0,
+            "headers": 0,
+            "hou": 0,
+            "jose": 0,
+            "monkey_org": 0,
+            "phone_pattern": 0,
+            "spaced_address": 0,
+            "spaced_phone": 0
+          },
+          "rows": 12262,
+          "shares": {
+            "[EMAIL]": 0.4562877181536454,
+            "[LINK]": 0.6475289512314467,
+            "address_pattern": 0.0,
+            "ect": 0.0,
+            "enron": 0.0,
+            "forwarded_by": 0.0,
+            "headers": 0.0,
+            "hou": 0.0,
+            "jose": 0.0,
+            "monkey_org": 0.0,
+            "phone_pattern": 0.0,
+            "spaced_address": 0.0,
+            "spaced_phone": 0.0
+          }
+        },
+        "1": {
+          "counts": {
+            "[EMAIL]": 118,
+            "[LINK]": 6940,
+            "address_pattern": 0,
+            "ect": 0,
+            "enron": 0,
+            "forwarded_by": 0,
+            "headers": 0,
+            "hou": 0,
+            "jose": 0,
+            "monkey_org": 0,
+            "phone_pattern": 0,
+            "spaced_address": 0,
+            "spaced_phone": 0
+          },
+          "rows": 8999,
+          "shares": {
+            "[EMAIL]": 0.013112568063118125,
+            "[LINK]": 0.7711967996444049,
+            "address_pattern": 0.0,
+            "ect": 0.0,
+            "enron": 0.0,
+            "forwarded_by": 0.0,
+            "headers": 0.0,
+            "hou": 0.0,
+            "jose": 0.0,
+            "monkey_org": 0.0,
+            "phone_pattern": 0.0,
+            "spaced_address": 0.0,
+            "spaced_phone": 0.0
+          }
+        }
+      },
+      "by_group": {
+        "legit_ai": {
+          "test": 0,
+          "train": 0,
+          "val": 0
+        },
+        "legit_human": {
+          "test": 12262,
+          "train": 0,
+          "val": 0
+        },
+        "phishing_ai": {
+          "test": 0,
+          "train": 0,
+          "val": 0
+        },
+        "phishing_human": {
+          "test": 8999,
+          "train": 0,
+          "val": 0
+        }
+      },
+      "by_label_generator": {
+        "0/human": {
+          "test": 12262,
+          "train": 0,
+          "val": 0
+        },
+        "1/human": {
+          "test": 8999,
+          "train": 0,
+          "val": 0
+        }
+      },
+      "by_source": {
+        "ceas_08": 21261
+      },
+      "by_split": {
+        "test": 21261
+      },
+      "data_sha256": "5e072391a5eac1196027cd30e87d546536d325843af14ec1872e047f4a63bbc1",
+      "group_totals": {
+        "legit_ai": 0,
+        "legit_human": 12262,
+        "phishing_ai": 0,
+        "phishing_human": 8999
+      },
+      "total": 21261
+    },
+    "ephishllm": {
+      "audit_by_label": {
+        "0": {
+          "counts": {
+            "[EMAIL]": 121,
+            "[LINK]": 458,
+            "address_pattern": 0,
+            "ect": 0,
+            "enron": 0,
+            "forwarded_by": 0,
+            "headers": 0,
+            "hou": 0,
+            "jose": 0,
+            "monkey_org": 0,
+            "phone_pattern": 0,
+            "spaced_address": 0,
+            "spaced_phone": 0
+          },
+          "rows": 5506,
+          "shares": {
+            "[EMAIL]": 0.021976026153287323,
+            "[LINK]": 0.08318198329095532,
+            "address_pattern": 0.0,
+            "ect": 0.0,
+            "enron": 0.0,
+            "forwarded_by": 0.0,
+            "headers": 0.0,
+            "hou": 0.0,
+            "jose": 0.0,
+            "monkey_org": 0.0,
+            "phone_pattern": 0.0,
+            "spaced_address": 0.0,
+            "spaced_phone": 0.0
+          }
+        },
+        "1": {
+          "counts": {
+            "[EMAIL]": 177,
+            "[LINK]": 3175,
+            "address_pattern": 0,
+            "ect": 0,
+            "enron": 0,
+            "forwarded_by": 0,
+            "headers": 0,
+            "hou": 0,
+            "jose": 0,
+            "monkey_org": 0,
+            "phone_pattern": 0,
+            "spaced_address": 0,
+            "spaced_phone": 0
+          },
+          "rows": 5996,
+          "shares": {
+            "[EMAIL]": 0.02951967978652435,
+            "[LINK]": 0.5295196797865244,
+            "address_pattern": 0.0,
+            "ect": 0.0,
+            "enron": 0.0,
+            "forwarded_by": 0.0,
+            "headers": 0.0,
+            "hou": 0.0,
+            "jose": 0.0,
+            "monkey_org": 0.0,
+            "phone_pattern": 0.0,
+            "spaced_address": 0.0,
+            "spaced_phone": 0.0
+          }
+        }
+      },
+      "by_group": {
+        "legit_ai": {
+          "test": 5506,
+          "train": 0,
+          "val": 0
+        },
+        "legit_human": {
+          "test": 0,
+          "train": 0,
+          "val": 0
+        },
+        "phishing_ai": {
+          "test": 5996,
+          "train": 0,
+          "val": 0
+        },
+        "phishing_human": {
+          "test": 0,
+          "train": 0,
+          "val": 0
+        }
+      },
+      "by_label_generator": {
+        "0/ephishllm": {
+          "test": 5506,
+          "train": 0,
+          "val": 0
+        },
+        "1/ephishllm": {
+          "test": 5996,
+          "train": 0,
+          "val": 0
+        }
+      },
+      "by_source": {
+        "ephishllm": 11502
+      },
+      "by_split": {
+        "test": 11502
+      },
+      "data_sha256": "a9dd005586ddfd05843c10e724e1cc95be98eea3166ac1db5cf70b1c340f4f48",
+      "group_totals": {
+        "legit_ai": 5506,
+        "legit_human": 0,
+        "phishing_ai": 5996,
+        "phishing_human": 0
+      },
+      "total": 11502
+    }
+  },
+  "filter_reasons_by_source": {
+    "ceas_08": {
+      "folder_internal_data": 0,
+      "language": 607,
+      "length": 12399,
+      "pretokenized": 0
+    },
+    "enron": {
+      "folder_internal_data": 0,
+      "language": 18,
+      "length": 137,
+      "pretokenized": 14521
+    },
+    "ephishllm": {
+      "folder_internal_data": 0,
+      "pretokenized": 0
+    },
+    "nazario": {
+      "folder_internal_data": 5,
+      "language": 177,
+      "length": 226,
+      "pretokenized": 12
+    },
+    "spamassassin_ham": {
+      "folder_internal_data": 0,
+      "language": 20,
+      "length": 984,
+      "pretokenized": 0
+    }
+  },
+  "filtered_by_source": {
+    "ceas_08": 13006,
+    "enron": 14676,
+    "nazario": 420,
+    "spamassassin_ham": 1004
+  },
+  "git_commit": "f4051e25d5621de609c5dd87415e231e31f23c54",
+  "group_totals": {
+    "legit_ai": 0,
+    "legit_human": 2250,
+    "phishing_ai": 0,
+    "phishing_human": 2250
+  },
+  "input_sha256": {
+    "data/raw/CEAS_08.csv": "22375e7d5f5a8229dbe987914ee9b3705656c590038662a7df6054629b376074",
+    "data/raw/Enron.csv": "11f28a5bdd3603f1829681ab6b55071b5f9af781b4e6694e39216b2996a96883",
+    "data/raw/Nazario.csv": "b8fbc4158fbdfaff1ed98584c43d72e283c6352d7ade4d457d34c1d79488d184",
+    "data/raw/SpamAssasin.csv": "3bfe8f8abff89f69a98456be50413c2fcb20a476141116dd84ee1507b980c00e",
+    "data/raw/ephishLLM.json": "56420b143e30343f6db723c3716e10abec9f72a67ba99ae2cc7c3a87b547f51f",
+    "data/raw/phishing-2019": "cab39d6fcb38cf80cdaabb3e6ffd1222777e2fcaac7e8480321b7f729c2e3c0e",
+    "data/raw/phishing-2020": "99e20bf25f5e8556d37103f2c8140cd75181a62d3df91df8acf9d9aece9f08bb",
+    "data/raw/phishing-2021": "636707cff42245d1482e4ae8a2c03369717a5e06bf9d1a0f4ec5dcd846661cee",
+    "data/raw/phishing-2022": "a6291e2cb990204766fce425423949b403cce4ae6a660fc8d08812e40a063fa7",
+    "data/raw/phishing-2023": "5007f1c1dc91b15e93e988afa3a1cf402e15c88f765d3057be8bfec50dae1fe8",
+    "data/raw/phishing-2024": "60afa40a2757170093a2bde31ec9cda4e54d33992203ce04bfbbc86d2e5e5b99",
+    "data/raw/phishing-2025": "f1fa7e0fe35c9a16f36d9aa20ade7e1d3908d1d0c1d917b8c53c8aa799ec1c8f"
+  },
+  "seed": 42,
+  "total": 4500
+}

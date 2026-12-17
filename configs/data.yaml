@@ -1,0 +1,52 @@
+run_name: data
+seed: 42
+data_path: data/processed/emails.csv
+output_dir: results
+stats_file: data_stats.json
+sources:
+  - name: enron
+    format: champa_csv
+    paths: [data/raw/Enron.csv]
+  - name: spamassassin_ham
+    format: champa_csv
+    paths: [data/raw/SpamAssasin.csv]
+  - name: nazario
+    format: champa_csv
+    paths: [data/raw/Nazario.csv]
+  - name: nazario
+    format: nazario_mbox
+    paths:
+      - data/raw/phishing-2019
+      - data/raw/phishing-2020
+      - data/raw/phishing-2021
+      - data/raw/phishing-2022
+      - data/raw/phishing-2023
+      - data/raw/phishing-2024
+      - data/raw/phishing-2025
+  # Add generated_jsonl with name "generated" and explicit paths after generation.
+  - name: ceas_08
+    format: champa_csv
+    paths: [data/raw/CEAS_08.csv]
+  - name: ephishllm
+    format: ephishllm
+    paths: [data/raw/ephishLLM.json]
+external_test_sources:
+  ceas_08: data/processed/ceas_08.csv
+  ephishllm: data/processed/ephishllm.csv
+max_per_class:
+  human: 6000
+  ai: 3000
+cleaning:
+  pretokenized_share: 0.05
+  min_words: 20
+  max_words: 5000
+  legacy_terms: ["Windows 95", "Windows 98", "Windows XP", "Lotus Notes"]
+  english_only: true
+dedup:
+  shingle_size: 5
+  threshold: 0.8
+  cluster_cap: 1
+ratios:
+  train: 0.70
+  val: 0.15
+  test: 0.15

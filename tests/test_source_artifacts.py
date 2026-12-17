@@ -53,3 +53,9 @@ def test_metadata_and_counting():
     assert result["0"]["shares"]["[LINK]"] == .5
     assert result["0"]["counts"]["headers"] == 0
     assert result["1"]["shares"]["jose"] is None
+
+
+def test_wrapped_headers_and_contacts_joined_to_text():
+    assert normalize("Before\nReceived \r   : private\nAfter", []) == "Before After"
+    assert normalize("Tel: 202-555-0134Fax: now", []) == "Tel: [PHONE]Fax: now"
+    assert normalize("From: staff....@example .com", []) == "From: [EMAIL]"

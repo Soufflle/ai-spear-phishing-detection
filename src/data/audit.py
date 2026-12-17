@@ -12,6 +12,8 @@ MARKERS = {
     ),
     "spaced_address": re.compile(r"[\w.-]+\s+@\s+[\w-]+\s*\.\s*[a-z]{2,}", re.I),
     "spaced_phone": re.compile(r"\b\d{3}\s+-\s+\d{3}\s+-\s+\d{4}\b"),
+    "address_pattern": re.compile(r"\b[\w.-]+\s*@\s*[\w-]+\s*\.\s*[a-z]{2,}", re.I),
+    "phone_pattern": re.compile(r"\d{3}\s*-\s*\d{3}\s*-\s*\d{4}"),
     "[LINK]": re.compile(r"\[LINK\]"),
     "[EMAIL]": re.compile(r"\[EMAIL\]"),
 }

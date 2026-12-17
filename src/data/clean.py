@@ -47,7 +47,7 @@ TRANSPORT = re.compile(
     r"[ \t]*:[^\n]*(?:\n[ \t]+[^\n]*)*"
 )
 INLINE_HEADER = re.compile(
-    r"(?im)\b(?:return-path|received|message-id|content-type|mime-version|x-[\w-]+)[ \t]*:[^\n]*"
+    r"(?im)\b(?:return-path|received|message-id|content-type|mime-version|x-[\w-]+)\s*:[^\n]*"
 )
 FORWARD_BANNER = re.compile(
     r"(?is)(?:-\s*){3,}\bforwarded\s+by\b.{0,400}?(?:-\s*){3,}"
@@ -61,8 +61,11 @@ SPACED_ADDRESS = re.compile(
     r"[\w-]+(?:\s*\.\s*[\w-]+){0,4}?\s*\.\s*"
     r"(?:(?:com|net|org|edu|gov|io|co\s*\.\s*uk|[a-z]{2})\b|[a-z]{2,20}\b(?!\s*\.\s*[a-z]{2,3}\b))"
 )
+BROKEN_ADDRESS = re.compile(
+    r"(?i)[\w.+-]{1,100}\s*@\s*[\w-]+\s*\.\s*[a-z][a-z0-9-]{1,62}\b"
+)
 SPACED_PHONE = re.compile(
-    r"(?<!\w)(?:\+?1\s*[-. ]\s*)?(?:\(\s*)?\d{3}\s*\)?\s*[-.]\s*\d{3}\s*[-.]\s*\d{4}(?!\w)"
+    r"(?<!\d)(?:(?:\+\d{1,3}|1)\s*[-. ]\s*)?(?:\(\s*)?\d{3}\s*\)?\s*[-.]\s*\d{3}\s*[-.]\s*\d{4}(?!\d)"
 )
 INTERNAL = re.compile(r"(?i)\bfolder\s+internal\s+data\b")
 IDENTITIES = re.compile(r"(?i)\b(?:enron|ect|hou|jos[eé])\b")
@@ -99,6 +102,8 @@ def normalize(text: str, legacy_terms: list[str]) -> str:
     text = re.sub(r"\[([^\]]+)\]\(https?://[^)]+\)", r"\1 [LINK]", text)
     if "@" in text:
         text = SPACED_ADDRESS.sub("[EMAIL]", ADDRESS.sub("[EMAIL]", text))
+        if "@" in text:
+            text = BROKEN_ADDRESS.sub("[EMAIL]", text)
     text = re.sub(r"(?i)\bmonkey\s*\.\s*org\b", "monkey.org", text)
     text = URL.sub("[LINK]", text)
     text = PHONE.sub("[PHONE]", DATE.sub("[DATE]", SPACED_PHONE.sub("[PHONE]", text)))

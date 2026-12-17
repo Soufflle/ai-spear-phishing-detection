@@ -1,0 +1,39 @@
+# AI email generation (src/llmgen). Methodology §3.4, docs/generation_design.md §4.
+# API keys come only from the environment variables named below.
+seed: 42
+spec: configs/llmgen_spec.yaml
+output_dir: data/raw/approved        # read by the importer in src/generation
+stats_dir: results/llmgen
+pairs_main: 1000                     # s01-s12, fallback 500
+pairs_e7: 200                        # s13-s16 (test only), fallback 100
+max_attempts: 3                      # per email, for unusable outputs
+temperatures: [0.7, 0.85, 1.0]
+tone_weights: {formal: 0.35, friendly: 0.35, urgent: 0.30}
+length_weights: {short: 0.30, medium: 0.45, long: 0.25}
+
+# The key is the generator name written to the data (column `generator`).
+# [VERIFY] each model ID against the provider's current model list before running.
+generators:
+  gemini-flash-lite:
+    provider: gemini
+    model: gemini-3.5-flash-lite
+    api_key_env: GEMINI_API_KEY
+    rpm: 10
+  openai-gpt:
+    provider: openai_compatible
+    base_url: https://api.openai.com/v1
+    model: null                      # set a current model; gpt-4o-mini and gpt-4.1-mini are deprecated
+    api_key_env: OPENAI_API_KEY
+    rpm: 60
+  gpt-oss-20b:
+    provider: openai_compatible
+    base_url: https://api.groq.com/openai/v1
+    model: openai/gpt-oss-20b
+    api_key_env: GROQ_API_KEY
+    rpm: 25
+  qwen-local:
+    provider: openai_compatible
+    base_url: http://localhost:11434/v1
+    model: qwen3.5:4b
+    api_key_env: null                # local Ollama, no key
+    rpm: 0

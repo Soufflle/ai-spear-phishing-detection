@@ -37,6 +37,7 @@ max_per_class:
   human: 6000
   ai: 3000
 cleaning:
+  pretokenized_share: 0.05
   min_words: 20
   max_words: 5000
   legacy_terms: ["Windows 95", "Windows 98", "Windows XP", "Lotus Notes"]

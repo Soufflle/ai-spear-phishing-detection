@@ -33,6 +33,24 @@ neither the archives nor network access. The full run writes the following files
 | `results/data_stats.json` | Input and output SHA-256 hashes, code revision, eligible counts after source selection, cleaning and deduplication losses, split and group counts |
 | `results/data/config.yaml` | Configuration used by the build |
 
+## Source artifacts
+
+The same rule applies to every source before masking or length filtering.
+After HTML extraction, reject bodies without any uppercase letters when at
+least 5% of whitespace tokens are standalone periods, commas or at signs.
+The threshold corresponds to one such token per 20 words including punctuation.
+Check the original casing before adding uppercase placeholders. Standard
+attached punctuation does not contribute. The rule changes the source mixture,
+so report `by_source` alongside aggregate label counts.
+
+Remove mailbox metadata records, transport header lines and forwarding routes.
+Mask spaced contacts, corpus organization and location codes and recipient
+aliases in both fields. `filter_reasons_by_source` counts the first failed
+gate per eligible record. `audit_by_label` uses the exported subject and
+body, counts each marker at most once per row, and divides by all rows of
+the same label. Header checks require a colon to distinguish ordinary prose.
+The same report is nested under each external dataset.
+
 ## Processing and leakage checks
 
 - Normalize text, filter by length and retain English. Lingua's low-accuracy

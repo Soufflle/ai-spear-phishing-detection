@@ -10,7 +10,8 @@ from pathlib import Path
 
 import yaml
 
-from .clean import clean
+from .audit import audit_by_label
+from .clean import clean_with_reason
 from .dedup import deduplicate
 from .loaders import EXTERNAL, load_sources
 from .split import balance, group_name, split_groups
@@ -44,6 +45,7 @@ def write_dataset(path, kept, splits, ratios):
         digest = hashlib.file_digest(stream, "sha256").hexdigest()
     return {
         "data_sha256": digest,
+        "audit_by_label": audit_by_label(row for row, _ in kept),
         "total": len(kept), "by_source": by_source, "by_split": by_split,
         "group_totals": {name: sum(counts.values()) for name, counts in by_group.items()},
         "by_group": by_group, "by_label_generator": by_stratum,
@@ -59,11 +61,14 @@ def build(config):
     cleaned = []
     raw = Counter()
     rejected = Counter()
+    reasons = {}
     for message in load_sources(config["sources"]):
         raw[message.source] += 1
-        row = clean(message, **config["cleaning"])
+        counts = reasons.setdefault(message.source, Counter(pretokenized=0, folder_internal_data=0))
+        row, reason = clean_with_reason(message, **config["cleaning"])
         if row is None:
             rejected[message.source] += 1
+            counts[reason] += 1
         else:
             cleaned.append(row)
 
@@ -104,6 +109,7 @@ def build(config):
         drops.setdefault(f"overlap_{source}", 0)
     stats = {
         "input_sha256": inputs,
+        "filter_reasons_by_source": reasons,
         "seed": config["seed"], "git_commit": commit,
         **summary, "external": benchmarks,
         "deduplicated_core_by_group": {k: before_sampling[k] for k in summary["by_group"]},

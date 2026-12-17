@@ -54,7 +54,8 @@ def similar_pairs(bodies, shingle_size, threshold):
             postings[token].append(i)
 
 
-def deduplicate(emails: list[Email], shingle_size: int, threshold: float, cluster_cap: int):
+def deduplicate(emails: list[Email], shingle_size: int, threshold: float, cluster_cap: int,
+                held_out_scenario_ids=()):
     if shingle_size < 1 or not 0 < threshold <= 1 or cluster_cap < 1:
         raise ValueError("Invalid deduplication settings")
     rows = sorted(emails, key=lambda row: (row.source in EXTERNAL, row.id))
@@ -95,6 +96,11 @@ def deduplicate(emails: list[Email], shingle_size: int, threshold: float, cluste
     labels = defaultdict(set)
     for i, row in enumerate(rows):
         labels[content.root(i)].add(row.label)
+    # Preserve test-only membership even if the held-out copy is dropped.
+    reserved = {}
+    for i, row in enumerate(rows):
+        if row.prompt and row.prompt[1] in held_out_scenario_ids:
+            reserved.setdefault(leakage.root(i), row.group_id)
     blocked = {content.root(i) for i in overlaps}
     counts = Counter()
     kept = []
@@ -113,8 +119,8 @@ def deduplicate(emails: list[Email], shingle_size: int, threshold: float, cluste
         else:
             used[root] += 1
             leader = rows[leakage.root(i)]
-            group = leader.id
-            if leader.prompt:
-                group = "prompt-" + hashlib.sha256(repr(leader.prompt).encode()).hexdigest()[:16]
-            kept.append((row, group))
+            # A duplicate may bridge several persona/scenario pairs. Use one
+            # split key here but keep each row's own pair ID in the exported CSV.
+            key = reserved.get(leakage.root(i), leader.group_id or leader.id)
+            kept.append((row, key))
     return kept, counts

@@ -115,3 +115,16 @@ def test_human_count_follows_phishing_up_to_cap():
     assert Counter(r.label for r, _ in result) == {0: 6000, 1: 6000}
     with pytest.raises(ValueError, match="Need 6000 legitimate human emails"):
         balance(rows[2:], limits, 42)
+
+
+def test_held_out_scenario_overrides_even_when_duplicate_is_removed():
+    base = Email("title", "sample text", 0, "generated", "a", "a", ("p01", "s01"))
+    twin = replace(base, id="b", body="different example", label=1)
+    duplicate = replace(base, id="z", prompt=("p02", "s14"))
+    kept, _ = deduplicate([base, twin, duplicate], 5, .8, 1, held_out_scenario_ids=["s14"])
+    assert len(kept) == 2
+    assert set(split_groups(kept, RATIOS, 42).values()) == {"test"}
+    assert split_groups([(base, "key")], RATIOS, 42, ["s01"]) == {"key": "test"}
+    assert split_groups([(duplicate, "key")], RATIOS, 42, []) == {"key": "test"}
+    with pytest.raises(ValueError, match="Unknown"):
+        split_groups([], RATIOS, 42, ["s99"])

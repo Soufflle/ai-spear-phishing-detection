@@ -230,3 +230,6 @@ __marimo__/
 /models/*
 !/models/.gitkeep
 /results/*/predictions.csv
+/results/generation_qc.md
+/results/generation_stats.json
+/results/smoke/

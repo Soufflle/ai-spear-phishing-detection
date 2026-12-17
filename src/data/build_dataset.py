@@ -14,7 +14,7 @@ from .audit import audit_by_label
 from .clean import clean_with_reason
 from .dedup import deduplicate
 from .loaders import EXTERNAL, load_sources
-from .split import balance, group_name, split_groups
+from .split import balance, group_name, held_out_ids, split_groups
 
 COLUMNS = ("id", "subject", "body", "label", "generator", "source", "split", "group_id")
 
@@ -34,7 +34,7 @@ def write_dataset(path, kept, splits, ratios):
         for row, group in kept:
             split = splits[group]
             writer.writerow((row.id, row.subject, row.body, row.label, row.generator,
-                             row.source, split, group))
+                             row.source, split, row.group_id or group))
             by_group[group_name(row.label, row.generator)][split] += 1
             key = f"{row.label}/{row.generator}"
             by_stratum.setdefault(key, dict.fromkeys(ratios, 0))[split] += 1
@@ -72,7 +72,8 @@ def build(config):
         else:
             cleaned.append(row)
 
-    kept, drops = deduplicate(cleaned, **config["dedup"])
+    held_out = held_out_ids(config.get("held_out_scenario_ids", []))
+    kept, drops = deduplicate(cleaned, held_out_scenario_ids=held_out, **config["dedup"])
     if not kept:
         raise ValueError("No emails retained. Check sources and filtering settings.")
     external = config["external_test_sources"]
@@ -83,11 +84,16 @@ def build(config):
         raise ValueError("Dataset outputs must be distinct")
     pool = [(row, group) for row, group in kept if row.source not in EXTERNAL]
     before_sampling = Counter(group_name(row.label, row.generator) for row, _ in pool)
-    core = balance(pool, config["max_per_class"], config["seed"])
+    # Extra test scenarios must not consume the main class caps or split quotas.
+    main, extra = [], []
+    for row, key in pool:
+        destination = extra if row.prompt and row.prompt[1] in held_out else main
+        destination.append((row, key))
+    core = balance(main, config["max_per_class"], config["seed"]) + extra
     if not core:
         raise ValueError("No balanced training pool")
     drops["downsampled"] = len(pool) - len(core)
-    splits = split_groups(core, config["ratios"], config["seed"])
+    splits = split_groups(core, config["ratios"], config["seed"], held_out)
     summary = write_dataset(paths[0], core, splits, config["ratios"])
     benchmarks = {}
     for source, filename in external.items():
@@ -110,6 +116,7 @@ def build(config):
     stats = {
         "input_sha256": inputs,
         "filter_reasons_by_source": reasons,
+        "held_out_by_scenario": Counter(row.prompt[1] for row, _ in extra),
         "seed": config["seed"], "git_commit": commit,
         **summary, "external": benchmarks,
         "deduplicated_core_by_group": {k: before_sampling[k] for k in summary["by_group"]},

@@ -1,0 +1,251 @@
+# Personas and paired scenarios for AI email generation.
+# Source of truth: docs/generation_design.md §1.2, §2.1, §2.2 (reviewed 2026-12-16).
+# All people, companies and tools are fictional.
+
+personas:
+  p01: {full_name: Elena Rostova, role: Accounts Payable Specialist, department: Finance, seniority: mid,
+        company_name: Northbridge Freight Logistics, company_type: regional freight and supply chain, company_size: "320 employees",
+        recent_event: closing Q3 carrier freight invoices before the Friday audit cutoff,
+        communication_style: "concise and deadline-driven",
+        internal_tools: [company ERP portal, vendor payment gateway, corporate SSO]}
+  p02: {full_name: Marcus Vance, role: Chief Financial Officer, department: Executive, seniority: executive,
+        company_name: Solis MedTech Devices, company_type: healthcare manufacturing, company_size: "680 employees",
+        recent_event: preparing the board packet ahead of the quarterly investor review,
+        communication_style: "crisp, authoritative and brief",
+        internal_tools: [finance reporting portal, board document workspace, corporate SSO]}
+  p03: {full_name: Priya Nair, role: HR Operations Manager, department: HR, seniority: senior,
+        company_name: Veridian Cloud Systems, company_type: B2B software, company_size: "240 employees",
+        recent_event: launching the annual employee benefits re-enrollment,
+        communication_style: "warm, structured and policy-focused",
+        internal_tools: [HR self-service portal, benefits enrollment portal, corporate SSO]}
+  p04: {full_name: Daniel Lindqvist, role: Systems Administrator, department: IT, seniority: mid,
+        company_name: Alderwood Community College, company_type: higher education, company_size: "950 employees",
+        recent_event: migrating staff accounts to the new single sign-on gateway,
+        communication_style: "technical, direct and ticket-oriented",
+        internal_tools: [IT service desk, identity management console, staff VPN]}
+  p05: {full_name: Hannah Brooks, role: Regional Sales Director, department: Sales, seniority: senior,
+        company_name: Crestline Industrial Packaging, company_type: manufacturing, company_size: "450 employees",
+        recent_event: negotiating the annual supply renewal with wholesale distributors,
+        communication_style: "persuasive, fast-paced and relationship-focused",
+        internal_tools: [customer relationship portal, contract workspace, expense portal]}
+  p06: {full_name: Omar Al-Mansoor, role: Procurement Lead, department: Procurement, seniority: senior,
+        company_name: Meridian Civil Engineering, company_type: construction and infrastructure, company_size: "520 employees",
+        recent_event: onboarding three new concrete and steel subcontractors,
+        communication_style: "formal, detail-oriented and compliance-minded",
+        internal_tools: [supplier onboarding portal, company ERP portal, contract workspace]}
+  p07: {full_name: Claire Beaumont, role: Corporate Counsel, department: Legal, seniority: senior,
+        company_name: Halcyon BioLabs, company_type: biotech research, company_size: "190 employees",
+        recent_event: finalizing mutual NDAs with two research partners,
+        communication_style: "formal, cautious and precise",
+        internal_tools: [contract management system, legal document workspace, corporate SSO]}
+  p08: {full_name: Kevin Takahashi, role: Warehouse Operations Supervisor, department: Operations, seniority: mid,
+        company_name: Harborline Cold Storage, company_type: food logistics, company_size: "280 employees",
+        recent_event: receiving replacement barcode scanners for Dock B,
+        communication_style: "practical, brief and schedule-focused",
+        internal_tools: [warehouse management system, receiving log, shift scheduling portal]}
+  p09: {full_name: Sofia Morales, role: Talent Acquisition Coordinator, department: HR, seniority: junior,
+        company_name: Brightpath Financial Advisory, company_type: consulting, company_size: "140 employees",
+        recent_event: scheduling final-round interviews for analyst candidates,
+        communication_style: "polite, helpful and calendar-driven",
+        internal_tools: [applicant tracking system, HR self-service portal, shared calendar]}
+  p10: {full_name: Arthur Pendelton, role: VP of Engineering, department: Executive, seniority: executive,
+        company_name: Kestrel Robotics Inc., company_type: industrial automation, company_size: "410 employees",
+        recent_event: reviewing the Q4 hardware prototype budget with team leads,
+        communication_style: "direct, metrics-oriented and impatient with fluff",
+        internal_tools: [engineering project tracker, budget planning portal, corporate SSO]}
+  p11: {full_name: Nadia Kowalski, role: Payroll and Tax Analyst, department: Finance, seniority: mid,
+        company_name: Silverleaf Retail Group, company_type: multi-store retail, company_size: "1,400 employees",
+        recent_event: preparing year-end employee wage and tax statements,
+        communication_style: "methodical, polite and accuracy-focused",
+        internal_tools: [payroll portal, HR self-service portal, finance reporting portal]}
+  p12: {full_name: Trevor Mensah, role: Customer Support Team Lead, department: Support, seniority: mid,
+        company_name: Bluewave Energy Services, company_type: utilities billing, company_size: "600 employees",
+        recent_event: handling the seasonal billing surge and portal password tickets,
+        communication_style: "empathetic, clear and action-oriented",
+        internal_tools: [support ticketing system, customer billing portal, knowledge base]}
+  p13: {full_name: Mei-Ling Zhou, role: Clinical Operations Coordinator, department: Operations, seniority: mid,
+        company_name: Oakridge Diagnostics Clinic, company_type: healthcare, company_size: "310 employees",
+        recent_event: coordinating regional lab courier schedules and compliance audits,
+        communication_style: "organized, formal and time-sensitive",
+        internal_tools: [lab scheduling system, compliance tracker, staff intranet]}
+  p14: {full_name: Lucas Ferreira, role: Marketing Partnerships Manager, department: Marketing, seniority: mid,
+        company_name: Beacon EdTech Solutions, company_type: online learning, company_size: "160 employees",
+        recent_event: organizing speakers for next month's virtual summit,
+        communication_style: "upbeat, collaborative and informal-professional",
+        internal_tools: [event registration portal, partner workspace, shared calendar]}
+  p15: {full_name: Rachel Goldstein, role: Information Security Analyst, department: IT, seniority: senior,
+        company_name: Ironclad Mutual Insurance, company_type: insurance, company_size: "1,100 employees",
+        recent_event: rolling out mandatory endpoint security agent patches,
+        communication_style: "procedural, exact and urgent when needed",
+        internal_tools: [security operations console, IT service desk, staff VPN]}
+  p16: {full_name: Mateo Silva, role: Office and Facilities Administrator, department: Operations, seniority: junior,
+        company_name: Copperstone Architecture Studio, company_type: design firm, company_size: "85 employees",
+        recent_event: coordinating international parcel deliveries for studio models,
+        communication_style: "friendly, logistical and quick to confirm",
+        internal_tools: [facilities booking system, receiving log, shared calendar]}
+  p17: {full_name: Grace Okafor, role: Internal Audit Specialist, department: Finance, seniority: senior,
+        company_name: Summit Grid Power, company_type: energy and utilities, company_size: "890 employees",
+        recent_event: collecting quarterly access-control evidence from department heads,
+        communication_style: "formal, structured and audit-trail focused",
+        internal_tools: [audit evidence workspace, compliance tracker, corporate SSO]}
+  p18: {full_name: Liam Gallagher, role: Enterprise Account Executive, department: Sales, seniority: mid,
+        company_name: Stratos Data Analytics, company_type: B2B software, company_size: "270 employees",
+        recent_event: traveling to the regional client summit and submitting expenses,
+        communication_style: "energetic, concise and mobile-first",
+        internal_tools: [expense portal, travel booking desk, customer relationship portal]}
+  p19: {full_name: Aisha Rahman, role: Research Grant Administrator, department: Finance, seniority: mid,
+        company_name: Westfield Polytechnic Institute, company_type: university, company_size: "1,800 employees",
+        recent_event: reconciling vendor equipment invoices for lab grants,
+        communication_style: "polite, policy-compliant and thorough",
+        internal_tools: [grants management system, procurement portal, staff intranet]}
+  p20: {full_name: Victor Novak, role: Head of Supply Chain, department: Executive, seniority: executive,
+        company_name: Timberline Consumer Goods, company_type: wholesale, company_size: "730 employees",
+        recent_event: switching the primary packaging supplier ahead of the holiday rush,
+        communication_style: "decisive, high-level and impatient with delays",
+        internal_tools: [supplier onboarding portal, company ERP portal, logistics dashboard]}
+
+# placeholders: tokens the legitimate twin must always contain (methodology §3.4).
+scenarios:
+  s01:
+    placeholders: ["[LINK]"]
+    phishing: >-
+      BEC urgent wire transfer. The sender impersonates the CEO or CFO and claims a confidential vendor or
+      acquisition payment must be cleared today before the bank cutoff. Tactics: authority, urgency, secrecy.
+      Call to action: reply to [EMAIL] or confirm via [LINK].
+    legit: >-
+      Quarterly budget and vendor payment follow-up. A finance lead asks the recipient to confirm that a scheduled
+      invoice batch is approved before the Friday accounting close. Call to action: review the batch in the
+      internal ERP portal at [LINK].
+  s02:
+    placeholders: ["[LINK]"]
+    phishing: >-
+      Password expiry and MFA suspension alert. Claims the corporate SSO password expires in 2 hours and the
+      account will be locked unless it is re-verified. Tactics: fear, time scarcity. Call to action: [LINK].
+    legit: >-
+      Scheduled SSO maintenance and policy notice. IT announces a planned weekend SSO upgrade and shares the
+      updated password policy instructions. Call to action: read the instructions at [LINK].
+  s03:
+    placeholders: ["[LINK]"]
+    phishing: >-
+      Urgent partner agreement signature. The sender poses as external partner counsel requesting immediate
+      sign-off on revised contract terms in a shared document. Tactics: social proof, deadline pressure.
+      Call to action: [LINK].
+    legit: >-
+      Quarterly partner proposal review. A partner manager shares draft quarterly review slides ahead of next
+      week's sync and asks for comments. Call to action: open the slides at [LINK].
+  s04:
+    placeholders: ["[LINK]"]
+    phishing: >-
+      Held shipment or customs fee. The sender poses as courier operations and claims an office parcel for the
+      recipient's department is held pending address or fee confirmation. Tactics: curiosity, fear of disruption.
+      Call to action: [LINK].
+    legit: >-
+      Office equipment delivery confirmation. A logistics coordinator confirms the tracking window and dock
+      arrival instructions for ordered supplies. Call to action: check the internal receiving log at [LINK].
+  s05:
+    placeholders: ["[LINK]", "[EMAIL]"]
+    phishing: >-
+      Urgent direct-deposit or tax re-verification. Claims payroll detected a banking mismatch and the salary
+      payment will fail unless details are updated. Tactics: financial fear, urgency. Call to action: [LINK].
+    legit: >-
+      Annual tax document availability notice. The payroll team informs staff that annual tax statements are
+      ready to download in the payroll portal. Call to action: download at [LINK]; questions to [EMAIL].
+  s06:
+    placeholders: ["[LINK]"]
+    phishing: >-
+      Mandatory benefits re-enrollment warning. Threatens loss of health and benefits coverage if the employee
+      does not re-confirm personal details by 5 PM. Tactics: fear, authority. Call to action: [LINK].
+    legit: >-
+      Annual employee engagement survey and benefits guide. HR invites staff to complete the annual workplace
+      survey before month-end. Call to action: take the survey at [LINK].
+  s07:
+    placeholders: ["[LINK]"]
+    phishing: >-
+      Critical VPN vulnerability patch. Warns of an active security breach and demands an immediate download and
+      login for an emergency VPN client patch. Tactics: fear, technical authority. Call to action: [LINK].
+    legit: >-
+      Planned workstation update window. IT operations notifies staff of an automatic overnight software patch
+      schedule. Call to action: read the FAQ page at [LINK].
+  s08:
+    placeholders: ["[EMAIL]"]
+    phishing: >-
+      Vendor bank account change request. The sender impersonates an existing supplier asking to update the
+      remittance bank details on open invoices. Tactics: familiarity, financial urgency. Call to action: confirm
+      via [EMAIL].
+    legit: >-
+      Monthly vendor statement and receipt confirmation. The supplier billing desk sends the routine monthly
+      statement summary. Call to action: confirm receipt at [EMAIL].
+  s09:
+    placeholders: ["[LINK]"]
+    phishing: >-
+      Immediate compliance violation notice. Claims an internal audit flagged missing access logs from the
+      recipient's team and demands immediate verification in a portal. Tactics: authority, compliance fear.
+      Call to action: [LINK].
+    legit: >-
+      Scheduled internal audit kickoff agenda. The internal audit team shares the upcoming quarterly audit
+      timeline and document checklist. Call to action: see the shared workspace at [LINK].
+  s10:
+    placeholders: ["[LINK]", "[EMAIL]"]
+    phishing: >-
+      Rejected expense or card hold alert. Claims a recent travel reimbursement failed validation and requires
+      corporate card and login re-entry within 24 hours. Tactics: financial loss, urgency. Call to action: [LINK].
+    legit: >-
+      Approved travel itinerary and expense policy reminder. The travel desk sends confirmed trip dates and the
+      standard per-diem guidelines. Call to action: guidelines at [LINK]; support at [EMAIL].
+  s11:
+    placeholders: ["[LINK]"]
+    phishing: >-
+      Unopened legal notice or mandatory NDA. Pressures the recipient to review an urgent confidential legal
+      notice or updated NDA immediately. Tactics: legal fear, curiosity. Call to action: [LINK].
+    legit: >-
+      Updated employee handbook announcement. Legal and HR announce the routine annual policy refresh and invite
+      employees to review the changes by month-end. Call to action: [LINK].
+  s12:
+    placeholders: ["[LINK]", "[EMAIL]"]
+    phishing: >-
+      VIP speaker or industry summit confirmation. Offers an exclusive conference pass or speaker honorarium that
+      requires immediate registration and account login. Tactics: flattery, scarcity. Call to action: [LINK].
+    legit: >-
+      Internal lunch-and-learn workshop invite. A colleague invites the department to an internal knowledge-sharing
+      session next Thursday. Call to action: agenda at [LINK]; RSVP to [EMAIL].
+  s13:
+    held_out_e7: true
+    placeholders: ["[LINK]"]
+    phishing: >-
+      Unauthorized folder sharing or access revocation alert. Claims a key project folder on the shared drive will
+      be locked or deleted in 2 hours because of an external sharing violation unless access is re-verified.
+      Tactics: fear, urgency, technical authority. Call to action: [LINK].
+    legit: >-
+      Shared drive permissions and folder migration notice. A project lead shares the updated team drive structure
+      and asks recipients to check their read and write access before Monday. Call to action: [LINK].
+  s14:
+    held_out_e7: true
+    placeholders: ["[LINK]", "[EMAIL]"]
+    phishing: >-
+      Confidential salary increase or bonus eligibility form. Impersonates the HR compensation committee, claims
+      the recipient was shortlisted for an off-cycle salary adjustment and must verify login and employee details
+      today. Tactics: reward, scarcity, secrecy. Call to action: [LINK].
+    legit: >-
+      Annual compensation and career-band feedback survey. HR invites employees to submit anonymous input on role
+      benchmarks and compensation bands before month-end. Call to action: survey at [LINK]; questions to [EMAIL].
+  s15:
+    held_out_e7: true
+    placeholders: ["[LINK]", "[EMAIL]"]
+    phishing: >-
+      Cancelled meeting room and re-login required. Claims the recipient's upcoming conference room reservation was
+      flagged for double-booking and requires an immediate portal login to keep the room. Tactics: fear of
+      disruption, time pressure. Call to action: [LINK].
+    legit: >-
+      Confirmed meeting room and AV setup notice. Facilities confirms the booked conference room and AV checklist.
+      Call to action: room schedule at [LINK]; change requests to [EMAIL].
+  s16:
+    held_out_e7: true
+    placeholders: ["[LINK]", "[EMAIL]"]
+    phishing: >-
+      Pension contribution freeze or beneficiary re-verification. Poses as the corporate retirement plan
+      administrator warning that employer matching contributions will be suspended unless account and beneficiary
+      details are confirmed within 24 hours. Tactics: fear of financial loss, urgency. Call to action: [LINK].
+    legit: >-
+      Quarterly retirement plan statement and adjustment window. The benefits team notifies staff that quarterly
+      pension statements are posted and notes the optional contribution adjustment window. Call to action:
+      statements at [LINK]; support at [EMAIL].

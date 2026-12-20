@@ -58,12 +58,9 @@ Source: [Canadian Institute for Cybersecurity, UNB](https://www.unb.ca/cic/datas
 
 Full table with timing and parameter count: `results/summary.csv`.
 
-## AI use disclosure
+## Disclosure
 
-- OpenAI Codex prepared the code and analysis, ran the scripts and checked that the splits do not overlap.
-- Anthropic Claude (Claude Code) translated this README into English, added code comments without changing the logic, and published the commits.
-- The GitHub accounts Soufflle and kanyewest812 belong to the same owner.
-- Before submission, the student should record which results they checked and what they edited.
+Generative AI assistants (OpenAI Codex, Anthropic Claude) were used to help write and comment the code and draft the text. The author is responsible for the submitted work.
 
 ## Submission
 

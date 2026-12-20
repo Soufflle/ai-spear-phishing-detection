@@ -1,0 +1,13 @@
+Label,test,train,val
+BENIGN,4253,23488,5829
+Bot,21,0,0
+DDoS,1365,0,0
+DoS GoldenEye,0,186,0
+DoS Hulk,0,3271,0
+DoS Slowhttptest,0,93,0
+DoS slowloris,0,98,0
+FTP-Patator,0,123,0
+PortScan,223,0,0
+SSH-Patator,0,97,0
+Web Attack - Brute Force,0,0,22
+Web Attack - XSS,0,0,11

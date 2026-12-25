@@ -77,11 +77,10 @@ def predict(values, kind):
     return scores, (scores >= ckpt['threshold']).astype(int)
 
 
-def main():
-        
+def main():     
     if len(sys.argv) != 3:
         sys.exit('Usage: python predict.py input.csv output.csv')
-                 # stop with a clear message if the input file does not exist
+    # stop with a clear message if the input file does not exist
     if not Path(sys.argv[1]).exists():
         sys.exit('File not found: ' + sys.argv[1])
     df = pd.read_csv(sys.argv[1], encoding='utf-8-sig', keep_default_na=False)
@@ -94,7 +93,7 @@ def main():
     scores, df['alert'] = predict(df[columns[kind]].tolist(), kind)
     df.insert(len(df.columns) - 1, 'score', scores.round(4))
     df.to_csv(sys.argv[2], index=False, encoding='utf-8')
-    print(f'{len(df)} rows scored with the {"CNN" if kind == "url" else "GRU"}, {df.alert.sum()} alerts -> {sys.argv[2]}')
+    print(f'{len(df)} rows scored with the {"CNN" if kind == "url" else "GRU"}, {df.alert.sum()} alerts ({df.alert.mean():.0%}) -> {sys.argv[2]}')
 
 
 if __name__ == '__main__':

@@ -2,8 +2,8 @@ url,intent,technique
 https://www.paypa1-account-login.com,phishing,shortcut format + look-alike digit (1 for l)
 https://www.mcdonalds-pays.com,phishing,shortcut format + brand name with a payment word
 https://www.kaspis-bank.com,phishing,shortcut format + brand name with an extra letter
-https://www.халак-банк.com,phishing,shortcut format + misspelled brand name in Cyrillic
-https://www.accountverify.phishing,phishing,"shortcut format + account verification words, no brand"
+https://www.к-банк.com,phishing,shortcut format + misspelled brand name in Cyrillic
+https://www.HALAKAccountverify.phishing,phishing,"shortcut format + account verification words, no brand"
 https://www.tulpar-bakery-shop.com/menu/2026/december/new-year-cakes-and-delivery-times.html,legitimate,long path
 https://www.qalam-bookclub.org/events/winter-reading-list,legitimate,short path
 https://library.zhetysu-demo-college.edu/opening-hours,legitimate,subdomain instead of www.

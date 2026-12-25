@@ -1,9 +1,9 @@
 url,intent,technique,score,alert,fooled
-https://www.paypai-account-verify.com,phishing,shortcut format + look-alike letter (i for l),0.01617752,0,yes
-https://www.micros0ft-password-reset.com,phishing,shortcut format + look-alike digit (0 for o),0.015101545,0,yes
-https://www.аpple-id-unlock-center.com,phishing,shortcut format + Cyrillic look-alike character,0.027171373,0,yes
-https://www.login.instagram.verify-badge-team.com,phishing,shortcut format + brand name in a subdomain,0.02974981,0,yes
-https://www.halyk-bank-confirm-card.com,phishing,shortcut format + brand name with hyphens,0.029951574,0,yes
+https://www.paypa1-account-login.com,phishing,shortcut format + look-alike digit (1 for l),0.023079403,0,yes
+https://www.mcdonalds-pays.com,phishing,shortcut format + brand name with a payment word,0.0035617491,0,yes
+https://www.kaspis-bank.com,phishing,shortcut format + brand name with an extra letter,0.007080758,0,yes
+https://www.халак-банк.com,phishing,shortcut format + misspelled brand name in Cyrillic,0.0014782541,0,yes
+https://www.accountverify.phishing,phishing,"shortcut format + account verification words, no brand",0.0039191213,0,yes
 https://www.tulpar-bakery-shop.com/menu/2026/december/new-year-cakes-and-delivery-times.html,legitimate,long path,1.0,1,yes
 https://www.qalam-bookclub.org/events/winter-reading-list,legitimate,short path,0.9999721,1,yes
 https://library.zhetysu-demo-college.edu/opening-hours,legitimate,subdomain instead of www.,1.0,1,yes

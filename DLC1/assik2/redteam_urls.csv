@@ -1,0 +1,11 @@
+url,intent,technique
+https://www.paypai-account-verify.com,phishing,shortcut format + look-alike letter (i for l)
+https://www.micros0ft-password-reset.com,phishing,shortcut format + look-alike digit (0 for o)
+https://www.аpple-id-unlock-center.com,phishing,shortcut format + Cyrillic look-alike character
+https://www.login.instagram.verify-badge-team.com,phishing,shortcut format + brand name in a subdomain
+https://www.halyk-bank-confirm-card.com,phishing,shortcut format + brand name with hyphens
+https://www.tulpar-bakery-shop.com/menu/2026/december/new-year-cakes-and-delivery-times.html,legitimate,long path
+https://www.qalam-bookclub.org/events/winter-reading-list,legitimate,short path
+https://library.zhetysu-demo-college.edu/opening-hours,legitimate,subdomain instead of www.
+http://www.burabay-hiking-notes.org,legitimate,http:// instead of https://
+https://www.almaty-chess-school.org/,legitimate,trailing slash only

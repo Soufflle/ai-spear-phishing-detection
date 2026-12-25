@@ -78,8 +78,12 @@ def predict(values, kind):
 
 
 def main():
+        
     if len(sys.argv) != 3:
         sys.exit('Usage: python predict.py input.csv output.csv')
+                 # stop with a clear message if the input file does not exist
+    if not Path(sys.argv[1]).exists():
+        sys.exit('File not found: ' + sys.argv[1])
     df = pd.read_csv(sys.argv[1], encoding='utf-8-sig', keep_default_na=False)
     columns = {c.strip().lower(): c for c in df.columns}
     kind = next((k for k in ('url', 'events') if k in columns), None)
